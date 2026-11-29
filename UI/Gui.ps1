@@ -24,10 +24,10 @@ function Get-CsBrush([string]$Hex) {
     $b.Freeze(); return $b
 }
 
-function Set-CsStatus([string]$Text) { $script:Ui.TxtStatus.Text = $Text }
+function Set-CsStatus([string]$Text) { $script:Ui.TxtStatus.Text = T $Text }
 
 function Show-CsMessage([string]$Text, [string]$Icon = 'Information') {
-    [void][System.Windows.MessageBox]::Show($script:Ui.Window, $Text, 'Eureka_CloudSpeed', 'OK', $Icon)
+    [void][System.Windows.MessageBox]::Show($script:Ui.Window, (T $Text), 'Eureka_CloudSpeed', 'OK', $Icon)
 }
 
 function Test-CsSystemDark {
@@ -49,7 +49,7 @@ function Set-CsTheme([string]$Mode = 'System') {
     $t.Text = Get-CsBrush $pal.Text; $t.Muted = Get-CsBrush $pal.TextMuted; $t.Grid = Get-CsBrush $pal.Grid; $t.Surface = Get-CsBrush $pal.Surface
     foreach ($c in $script:Cat.CloudColors.Keys) { $t.CloudBrushes[$c] = Get-CsBrush $script:Cat.CloudColors[$c] }
     $script:G.ChartTheme = $t
-    $script:Ui.BtnTheme.Content = @{ System = 'Tema: sistema'; Light = 'Tema: claro'; Dark = 'Tema: oscuro' }[$Mode]
+    $script:Ui.BtnTheme.Content = T (@{ System = 'Tema: sistema'; Light = 'Tema: claro'; Dark = 'Tema: oscuro' }[$Mode])
     try {
         $h = (New-Object System.Windows.Interop.WindowInteropHelper $script:Ui.Window).Handle
         if ($h -ne [IntPtr]::Zero) { [CloudSpeed.Native]::DarkTitleBar($h, ($effective -eq 'Dark')) }
@@ -69,7 +69,7 @@ function Update-CsFilter {
         $ok = ($clouds -contains $r.Cloud) -and ($geos -contains $r.Geo)
         if ($ok -and $q) {
             $i = $r.Info
-            $ok = ($i.Name, $i.Code, $i.City, $i.Country, $i.Geo | Where-Object { $_ -and $_.IndexOf($q, [StringComparison]::CurrentCultureIgnoreCase) -ge 0 }).Count -gt 0
+            $ok = ($i.Name, $i.Code, $i.City, $i.Country, $i.Geo, $r.Place, (T $i.Geo) | Where-Object { $_ -and $_.IndexOf($q, [StringComparison]::CurrentCultureIgnoreCase) -ge 0 }).Count -gt 0
         }
         $r.Visible = $ok
     }
@@ -84,8 +84,8 @@ function Update-CsSelectionCount {
     $vis = @($script:Rows | Where-Object Visible)
     $sel = @(Get-CsTargets).Count
     $noEp = @($vis | Where-Object { -not $_.HasEndpoint }).Count
-    $txt = "$sel de $($vis.Count) regiones marcadas para medir."
-    if ($noEp) { $txt += " $noEp sin endpoint público (ver catálogo)." }
+    $txt = TF '{0} de {1} regiones marcadas para medir.' $sel $vis.Count
+    if ($noEp) { $txt += ' ' + (TF '{0} sin endpoint público (ver catálogo).' $noEp) }
     $script:Ui.TxtSelCount.Text = $txt
 }
 
@@ -107,7 +107,7 @@ function Start-CsRound {
     $script:G.Running = $true
     $script:G.NextRound = $null
     Set-CsRunningUi $true
-    Set-CsStatus ("Ronda {0}: midiendo {1} regiones ({2} muestras cada una)…" -f $script:G.Round, $targets.Count, $e.Samples)
+    Set-CsStatus (TF 'Ronda {0}: midiendo {1} regiones ({2} muestras cada una)…' $script:G.Round $targets.Count $e.Samples)
     return $true
 }
 
@@ -135,16 +135,16 @@ function Complete-CsRound {
     $n = $script:G.RoundSamples.Count
     if ($n -gt 0 -and $script:Ui.ChkHistory.IsChecked) { Save-CsHistory $script:G.RoundSamples }
     $ok = @($script:G.RoundSamples | Where-Object Ok).Count
-    $msg = "Ronda {0} terminada en {1:0.0} s: {2} muestras, {3} sin respuesta." -f $script:G.Round, ((Get-Date) - $script:G.RoundStart).TotalSeconds, $n, ($n - $ok)
+    $msg = TF 'Ronda {0} terminada en {1:0.0} s: {2} muestras, {3} sin respuesta.' $script:G.Round (((Get-Date) - $script:G.RoundStart).TotalSeconds) $n ($n - $ok)
     if ($script:G.QuickLeft -gt 0 -and -not $script:G.StopRequested) {
         $script:G.QuickLeft--
-        if ($script:G.QuickLeft -gt 0) { $script:G.NextRound = (Get-Date).AddMilliseconds(300); $msg += " Prueba rápida: quedan $($script:G.QuickLeft) rondas." }
-        else { $msg += ' Prueba rápida terminada.' }
+        if ($script:G.QuickLeft -gt 0) { $script:G.NextRound = (Get-Date).AddMilliseconds(300); $msg += ' ' + (TF 'Prueba rápida: quedan {0} rondas.' $script:G.QuickLeft) }
+        else { $msg += ' ' + (T 'Prueba rápida terminada.') }
     }
     elseif ($script:Ui.ChkContinuous.IsChecked -and -not $script:G.StopRequested) {
         $script:G.NextRound = $script:G.RoundStart.AddSeconds([int]$script:Ui.SldInterval.Value)
         if ($script:G.NextRound -lt (Get-Date)) { $script:G.NextRound = (Get-Date).AddSeconds(1) }
-        $msg += " Siguiente ronda a las {0:HH:mm:ss}." -f $script:G.NextRound
+        $msg += ' ' + (TF 'Siguiente ronda a las {0:HH:mm:ss}.' $script:G.NextRound)
     }
     $script:G.StopRequested = $false
     Set-CsRunningUi $false
@@ -162,7 +162,7 @@ function Save-CsHistory($Samples) {
         }
         [CloudSpeed.Store]::AppendSamples((Join-Path $d 'Mediciones.csv'), $Samples, (Get-CsMachine), $script:G.Label)
     }
-    catch { Set-CsStatus ("No se pudo guardar el histórico: " + $_.Exception.Message) }
+    catch { Set-CsStatus (TF 'No se pudo guardar el histórico: {0}' $_.Exception.Message) }
 }
 
 function Reset-CsResults {
@@ -179,21 +179,21 @@ function Reset-CsResults {
 # ------------------------------------------------------------------ refresco periódico
 
 function Update-CsCards {
-    $es = [Globalization.CultureInfo]'es-ES'
+    $es = [CloudSpeed.Loc]::Culture
     foreach ($c in 'Azure', 'AWS') {
         $best = $script:Rows | Where-Object { $_.Cloud -eq $c -and $null -ne $_.P50 } | Sort-Object SortKey | Select-Object -First 1
         $val = $script:Ui.("Card$($c -replace 'AWS','Aws')")
         $sub = $script:Ui.("Card$($c -replace 'AWS','Aws')Sub")
-        if ($best) { $val.Text = $best.P50.ToString('0.0', $es) + ' ms'; $sub.Text = "$($best.Name) · $($best.Info.City)" }
+        if ($best) { $val.Text = $best.P50.ToString('0.0', $es) + ' ms'; $sub.Text = "$($best.Name) · $(T $best.Info.City)" }
         else { $val.Text = '—'; $sub.Text = ' ' }
     }
     $measured = @($script:Rows | Where-Object { $_.Count -gt 0 })
     $script:Ui.CardRegions.Text = $measured.Count
     $fail = @($measured | Where-Object { $_.OkCount -eq 0 }).Count
-    $script:Ui.CardRegionsSub.Text = $(if ($fail) { "$fail sin respuesta" } elseif ($measured.Count) { 'todas responden' } else { ' ' })
+    $script:Ui.CardRegionsSub.Text = $(if ($fail) { TF '{0} sin respuesta' $fail } elseif ($measured.Count) { T 'todas responden' } else { ' ' })
     $tot = ($measured | Measure-Object Count -Sum).Sum
     $script:Ui.CardSamples.Text = [int]$tot
-    $script:Ui.CardSamplesSub.Text = $(if ($script:G.Round) { "$($script:G.Round) ronda(s) · sesión $($script:Engine.SessionId)" } else { ' ' })
+    $script:Ui.CardSamplesSub.Text = $(if ($script:G.Round) { TF '{0} ronda(s) · sesión {1}' $script:G.Round $script:Engine.SessionId } else { ' ' })
 }
 
 function Invoke-CsTick {
@@ -254,8 +254,8 @@ function Update-CsCharts {
                 $p = New-Object CloudSpeed.MapPoint
                 $p.Lon = $r.Info.Lon; $p.Lat = $r.Info.Lat; $p.Tag = $r
                 $p.Label = $r.Label
-                if ($null -ne $r.P50) { $p.Color = $r.LevelColor; $p.Size = 12; $p.Tip = '{0}{1}{2:0.0} ms · {3}' -f $r.Label, [Environment]::NewLine, $r.P50, $r.City }
-                else { $p.Color = $r.CloudColor; $p.Size = 7; $p.Hollow = $true; $p.Tip = "$($r.Label)$([Environment]::NewLine)sin medir" }
+                if ($null -ne $r.P50) { $p.Color = $r.LevelColor; $p.Size = 12; $p.Tip = TF '{0}{1}{2:0.0} ms · {3}' $r.Label ([Environment]::NewLine) $r.P50 $r.Place }
+                else { $p.Color = $r.CloudColor; $p.Size = 7; $p.Hollow = $true; $p.Tip = "$($r.Label)$([Environment]::NewLine)$(T 'sin medir')" }
                 $pts.Add($p)
             }
             [CloudSpeed.Charts]::Map($script:Ui.CanvasMap, $script:Land, $pts, $th, $script:Ui.HostMap.ActualWidth, $script:Ui.HostMap.ActualHeight, -170, 190, -58, 78, $false, $null)
@@ -294,17 +294,17 @@ function Invoke-CsExport([string]$Kind) {
             'Excel' {
                 if (-not (Test-CsHasData)) { return }
                 $f = Export-CsExcel -Rows $script:Rows -Catalog $script:Cat -Meta (Get-CsSessionMeta) -Label $script:G.Label
-                Set-CsStatus "Excel guardado: $f"; Invoke-Item $f
+                Set-CsStatus (TF 'Excel guardado: {0}' $f); Invoke-Item $f
             }
             'Csv' {
                 if (-not (Test-CsHasData)) { return }
                 $f = Export-CsCsv -Rows $script:Rows -Label $script:G.Label
-                Set-CsStatus "CSV guardado: $f"; Start-Process explorer.exe "/select,`"$f`""
+                Set-CsStatus (TF 'CSV guardado: {0}' $f); Start-Process explorer.exe "/select,`"$f`""
             }
             'Html' {
                 if (-not (Test-CsHasData)) { return }
                 $f = Export-CsHtml -Rows $script:Rows -Catalog $script:Cat -Meta (Get-CsSessionMeta)
-                Set-CsStatus "Informe guardado: $f"; Invoke-Item $f
+                Set-CsStatus (TF 'Informe guardado: {0}' $f); Invoke-Item $f
             }
             'PowerBI' {
                 if ($script:G.Running) { Show-CsMessage 'Espera a que termine la ronda en curso.' 'Warning'; return }
@@ -315,18 +315,47 @@ function Invoke-CsExport([string]$Kind) {
                     Save-CsHistory $cur
                 }
                 $r = Export-CsPowerBI -Catalog $script:Cat
-                Set-CsStatus ("Power BI: {0} mediciones del histórico en {1}" -f $r.Rows, $r.Workbook)
+                Set-CsStatus (TF 'Power BI: {0} mediciones del histórico en {1}' $r.Rows $r.Workbook)
                 Start-Process explorer.exe "`"$($r.Folder)`""
-                Show-CsMessage ("Datos para Power BI listos ({0} mediciones de todo el histórico).`n`n1. Abre Power BI Desktop (gratuito).`n2. Haz doble clic en Abrir_en_Power_BI.pbids, o usa Obtener datos > Libro de Excel y elige:`n   {1}`n3. Marca las tablas Mediciones, Regiones y Sesiones y pulsa Cargar.`n`nEn Guia-Power-BI.html tienes las medidas DAX y los visuales recomendados. Para actualizar, vuelve a pulsar este botón y luego Actualizar en Power BI." -f $r.Rows, $r.Workbook)
+                if (-not (Test-CsPowerBI)) { Request-CsPowerBI $r.Rows $r.Workbook $r.Folder; return }
+                Show-CsMessage (TF "Datos para Power BI listos ({0} mediciones de todo el histórico).`n`n1. Abre Power BI Desktop (gratuito).`n2. Haz doble clic en Abrir_en_Power_BI.pbids, o usa Obtener datos > Libro de Excel y elige:`n   {1}`n3. Marca las tablas Mediciones, Regiones y Sesiones y pulsa Cargar.`n`nEn Guia-Power-BI.html tienes las medidas DAX y los visuales recomendados. Para actualizar, vuelve a pulsar este botón y luego Actualizar en Power BI." $r.Rows $r.Workbook)
             }
         }
     }
     catch {
         $m = $_.Exception.Message
         if ($_.Exception.InnerException) { $m = $_.Exception.InnerException.Message }
-        if ($m -match 'being used|está siendo utilizado|otro proceso') { $m = 'El archivo está abierto en otro programa (Excel o Power BI). Ciérralo y vuelve a intentarlo.' }
-        Show-CsMessage "No se pudo exportar:`n$m" 'Error'
+        if ($m -match 'being used|está siendo utilizado|otro proceso') { $m = T 'El archivo está abierto en otro programa (Excel o Power BI). Ciérralo y vuelve a intentarlo.' }
+        Show-CsMessage (TF "No se pudo exportar:`n{0}" $m) 'Error'
     }
+}
+
+# ------------------------------------------------------------------ idioma
+
+function Update-CsVersionText {
+    # En capturas y grabaciones públicas (CS_CAPTURE o CS_DEMO) no se muestra la ruta real (contiene el nombre de usuario)
+    $script:Ui.TxtVersion.Text = TF 'v{0} · datos: {1}' (Get-CsVersion) $(if ($env:CS_CAPTURE -or $env:CS_DEMO) { '…\Eureka_CloudSpeed' } else { Get-CsDataRoot })
+}
+
+function Set-CsLanguage([string]$Code) {
+    <# Cambia el idioma sin reiniciar: textos fijos, textos de cada sección ya abierta y gráficos. #>
+    $lang = Select-CsLanguageTable $Code
+    $script:G.LangChosen = $true
+    try { $script:Ui.Window.Language = [System.Windows.Markup.XmlLanguage]::GetLanguage($lang.Culture) } catch { }
+    Update-CsI18nTree
+    Update-CsI18nCombos
+    foreach ($b in $script:GeoBoxes) { $b.Content = T $b.Tag }
+    foreach ($r in $script:Rows) { $r.Recompute() }
+    Update-CsVersionText
+    Set-CsTheme $script:G.Theme
+    Update-CsFilter
+    Update-CsCards
+    if (-not $script:G.Running -and -not $script:G.NextRound) { Set-CsStatus 'Listo.' }
+    foreach ($k in @($script:PageInit.Keys)) {
+        $fn = "Update-CsLang$k"
+        if (Get-Command $fn -ErrorAction SilentlyContinue) { try { & $fn } catch { Set-CsStatus ('Error: ' + $_.Exception.Message) } }
+    }
+    $script:G.ChartsDirty = $true; $script:G.PagesDirty = $true
 }
 
 # ------------------------------------------------------------------ ventana
@@ -343,6 +372,8 @@ function Show-CsGui {
     [System.Windows.Application]::Current.ShutdownMode = 'OnExplicitShutdown'
     $theme = [Windows.Markup.XamlReader]::Parse((Get-Content (Join-Path (Get-CsRoot) 'UI\Theme.xaml') -Raw -Encoding UTF8))
     [System.Windows.Application]::Current.Resources.MergedDictionaries.Add($theme)
+    Import-CsTranslations (Get-CsRoot)
+    $lang = Select-CsLanguageTable $(if ($env:CS_LANG) { $env:CS_LANG } elseif ($env:CS_CAPTURE) { 'es' } elseif ($Prefs.Language) { [string]$Prefs.Language } else { Get-CsDefaultLanguage })
     $script:Ui = @{}
     $win = Import-CsXaml (Join-Path (Get-CsRoot) 'UI\MainWindow.xaml')
     $script:Ui.Window = $win
@@ -351,11 +382,10 @@ function Show-CsGui {
     $script:Pages['Latencia'] = $lat
     [void]$script:Ui.PageHost.Children.Add($lat)
     $script:Land = Get-CsLand
-    $win.Language = [System.Windows.Markup.XmlLanguage]::GetLanguage('es-ES')
+    $win.Language = [System.Windows.Markup.XmlLanguage]::GetLanguage($lang.Culture)
     $icon = Join-Path (Get-CsRoot) 'UI\cloudspeed.ico'
     if (Test-Path $icon) { try { $win.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]$icon) } catch { } }
-    # En capturas y grabaciones públicas (CS_CAPTURE o CS_DEMO) no se muestra la ruta real (contiene el nombre de usuario)
-    $script:Ui.TxtVersion.Text = "v$(Get-CsVersion) · datos: $(if ($env:CS_CAPTURE -or $env:CS_DEMO) { '…\Eureka_CloudSpeed' } else { Get-CsDataRoot })"
+    Update-CsVersionText
 
     # Filas
     $script:Rows = New-Object 'System.Collections.ObjectModel.ObservableCollection[CloudSpeed.RegionRow]'
@@ -385,7 +415,7 @@ function Show-CsGui {
     }
     foreach ($g in $Catalog.Geos) {
         $on = (@($Prefs.Geos).Count -eq 0) -or (@($Prefs.Geos) -contains $g)
-        $cb = New-Object System.Windows.Controls.CheckBox -Property @{ Content = $g; Tag = $g; IsChecked = $on }
+        $cb = New-Object System.Windows.Controls.CheckBox -Property @{ Content = (T $g); Tag = $g; IsChecked = $on }
         $cb.Add_Click({ Update-CsFilter })
         [void]$script:Ui.PanelGeos.Children.Add($cb); $script:GeoBoxes += $cb
     }
@@ -400,7 +430,7 @@ function Show-CsGui {
     $script:Ui.ChkHistory.IsChecked = [bool]$Prefs.SaveHistory
     $script:Ui.ChkAnon.IsChecked = [bool]$Prefs.Anonymize
     $script:G.Retention = $(if ($null -ne $Prefs.RetentionMonths) { [int]$Prefs.RetentionMonths } else { 12 })
-    if ($script:Purged) { Set-CsStatus "Conservación de datos: $script:Purged registros con más de $($script:G.Retention) meses borrados del histórico." }
+    if ($script:Purged) { Set-CsStatus (TF 'Conservación de datos: {0} registros con más de {1} meses borrados del histórico.' $script:Purged $script:G.Retention) }
     Set-CsAnonymize ([bool]$Prefs.Anonymize)
     $script:Ui.TxtLabel.Text = [string]$Prefs.Label
     $script:Ui.ColTls.Visibility = $(if ($Prefs.Tls) { 'Visible' } else { 'Collapsed' })
@@ -432,9 +462,14 @@ function Show-CsGui {
     $u.BtnHtml.Add_Click({ Invoke-CsExport 'Html' })
     $u.BtnFolder.Add_Click({ Start-Process explorer.exe "`"$(Get-CsDataRoot)`"" })
     $u.BtnTheme.Add_Click({ Set-CsTheme (@{ System = 'Light'; Light = 'Dark'; Dark = 'System' }[$script:G.Theme]) })
+    $items = New-Object System.Collections.ArrayList
+    foreach ($l in $script:Languages) { [void]$items.Add((New-CsItem $l.Name $l.Code)) }
+    $u.CmbLang.ItemsSource = $items
+    $u.CmbLang.SelectedIndex = [array]::IndexOf(@($script:Languages | ForEach-Object Code), $lang.Code)
+    $u.CmbLang.Add_SelectionChanged({ $l = $script:Ui.CmbLang.SelectedItem; if ($l -and $l.Tag -ne $script:I18n.Lang) { Set-CsLanguage $l.Tag } })
     $u.Tabs.Add_SelectionChanged({ param($s, $e) if ($e.OriginalSource -eq $script:Ui.Tabs) { $script:G.ChartsDirty = $true; $script:G.LastDraw = [datetime]::MinValue } })
     $u.BtnQuick.Add_Click({ Start-CsQuickTest })
-    $u.ChkAnon.Add_Click({ Set-CsAnonymize ([bool]$script:Ui.ChkAnon.IsChecked); Set-CsStatus $(if ($script:Ui.ChkAnon.IsChecked) { "Exportaciones con seudónimo: $(Get-CsMachine)" } else { 'Exportaciones con el nombre real del equipo.' }) })
+    $u.ChkAnon.Add_Click({ Set-CsAnonymize ([bool]$script:Ui.ChkAnon.IsChecked); Set-CsStatus $(if ($script:Ui.ChkAnon.IsChecked) { TF 'Exportaciones con seudónimo: {0}' (Get-CsMachine) } else { 'Exportaciones con el nombre real del equipo.' }) })
     $u.BtnConn.Add_Click({ Show-CsConnection })
     foreach ($b in $u.NavPanel.Children) { if ($b -is [System.Windows.Controls.RadioButton]) { $b.Add_Checked({ param($s) Show-CsPage $s.Tag }) } }
     foreach ($h in 'ScrollBars', 'HostLines', 'HostGeo', 'HostMap') { $u[$h].Add_SizeChanged({ $script:G.ChartsDirty = $true }) }
@@ -446,13 +481,14 @@ function Show-CsGui {
             Stop-CsPages
             if ($script:Cap) { return }   # las capturas no cambian las preferencias del usuario
             Save-CsPrefs ([pscustomobject]@{
-                    Theme = $script:G.Theme; Samples = [int]$script:Ui.SldSamples.Value; Tls = [bool]$script:Ui.ChkTls.IsChecked
+                    Theme = $script:G.Theme; Language = $(if ($script:G.LangChosen) { $script:I18n.Lang } else { $script:G.PrefLang }); Samples = [int]$script:Ui.SldSamples.Value; Tls = [bool]$script:Ui.ChkTls.IsChecked
                     Continuous = [bool]$script:Ui.ChkContinuous.IsChecked; Interval = [int]$script:Ui.SldInterval.Value; Label = $script:Ui.TxtLabel.Text
                     Clouds = @($script:CloudBoxes | Where-Object IsChecked | ForEach-Object Tag); Geos = @($script:GeoBoxes | Where-Object IsChecked | ForEach-Object Tag)
                     SaveHistory = [bool]$script:Ui.ChkHistory.IsChecked; Anonymize = [bool]$script:Ui.ChkAnon.IsChecked; RetentionMonths = [int]$script:G.Retention
                 })
         })
 
+    $script:G.PrefLang = [string]$Prefs.Language
     $script:G.Theme = $(if ($Prefs.Theme) { [string]$Prefs.Theme } else { 'System' })
     Set-CsTheme $script:G.Theme
     Update-CsFilter
@@ -475,6 +511,7 @@ function Show-CsGui {
 
 # ------------------------------------------------------------------ capturas (documentación y pruebas)
 # CS_CAPTURE=<carpeta>: mide dos rondas, guarda una captura PNG de cada pestaña (claro y oscuro) y cierra.
+# CS_LANG=<código> elige el idioma (en, eu, ca…); sin él, las capturas salen en español.
 
 function Save-CsCapture([string]$File) {
     $w = $script:Ui.Window.Content

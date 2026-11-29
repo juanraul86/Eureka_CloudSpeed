@@ -35,7 +35,7 @@ function Update-CsCommands {
     $u.TxtPsLoop.Text = "`$ip = [Net.Dns]::GetHostAddresses('$h') | ? AddressFamily -eq 'InterNetwork' | select -First 1; " +
     "1..$w | % { `$c = [Net.Sockets.TcpClient]::new(); `$c.Connect(`$ip, $port); `$c.Close() }; " +
     "`$t = 1..$n | % { `$c = [Net.Sockets.TcpClient]::new(); `$s = [Diagnostics.Stopwatch]::StartNew(); `$c.Connect(`$ip, $port); `$s.Stop(); `$c.Close(); `$s.Elapsed.TotalMilliseconds } | sort; " +
-    "'{0}  mín {1:0.0} ms · mediana {2:0.0} ms · máx {3:0.0} ms' -f '$h', `$t[0], `$t[[int](`$t.Count/2)], `$t[-1]"
+    "'{0}  $((T 'mín {1:0.0} ms · mediana {2:0.0} ms · máx {3:0.0} ms').Replace("'", "''"))' -f '$h', `$t[0], `$t[[int](`$t.Count/2)], `$t[-1]"
     $u.TxtCurl.Text = "curl -so /dev/null -w ""dns %{time_namelookup}s  tcp %{time_connect}s  tls %{time_appconnect}s  total %{time_total}s\n"" https://$h/"
 }
 
@@ -45,8 +45,8 @@ function Start-CsCommandTest {
     if (-not $r) { return }
     $n = Get-CsCmdInt $u.TxtCmdN.Text 20 1 200
     $u.BtnCmdTest.IsEnabled = $false
-    $u.TxtCmdResult.Text = "Midiendo $($r.Label) ($n muestras)…"
-    [void](Start-CsJob -Status "Midiendo $($r.Label)…" -Arguments @($r, $n) -Script {
+    $u.TxtCmdResult.Text = TF 'Midiendo {0} ({1} muestras)…' $r.Label $n
+    [void](Start-CsJob -Status (TF 'Midiendo {0}…' $r.Label) -Arguments @($r, $n) -Script {
             param($r, $n)
             $e = New-Object CloudSpeed.ProbeEngine
             $e.Samples = $n; $e.MeasureTls = $true; $e.GapMs = 50
@@ -59,13 +59,15 @@ function Start-CsCommandTest {
             $s = @($res)
             $ok = @($s | Where-Object Ok | ForEach-Object TcpMs | Sort-Object)
             $tls = @($s | Where-Object { $_.Ok -and -not [double]::IsNaN($_.TlsMs) } | ForEach-Object TlsMs | Sort-Object)
-            if ($ok.Count -eq 0) { $u.TxtCmdResult.Text = 'Sin respuesta: ' + (@($s | ForEach-Object Error | Select-Object -Unique) -join ', '); return }
-            $es = [Globalization.CultureInfo]'es-ES'
+            if ($ok.Count -eq 0) { $u.TxtCmdResult.Text = (T 'Sin respuesta') + ': ' + (@($s | ForEach-Object { T $_.Error } | Select-Object -Unique) -join ', '); return }
+            $es = [CloudSpeed.Loc]::Culture
             $med = $ok[[int][math]::Floor(($ok.Count - 1) / 2)]
             $hist = ($ok | ForEach-Object { '█' * [math]::Max(1, [int]($_ / [math]::Max(1, $ok[-1]) * 30)) + ' ' + $_.ToString('0.0', $es) }) -join [Environment]::NewLine
-            $u.TxtCmdResult.Text = ("{0} · IP {1}{2}TCP: mín {3:0.0} ms · mediana {4:0.0} ms · máx {5:0.0} ms · {6}/{7} respuestas{2}TLS (saludo): mediana {8}{2}{2}{9}" -f
-                $s[0].Region.Label, $s[0].Ip, [Environment]::NewLine, $ok[0], $med, $ok[-1], $ok.Count, $s.Count,
-                $(if ($tls.Count) { $tls[[int][math]::Floor(($tls.Count - 1) / 2)].ToString('0.0', $es) + ' ms' } else { '—' }), $hist)
-            Set-CsStatus "Medición de $($s[0].Region.Label) terminada."
+            $u.TxtCmdResult.Text = (TF '{0} · IP {1}{2}TCP: mín {3:0.0} ms · mediana {4:0.0} ms · máx {5:0.0} ms · {6}/{7} respuestas{2}TLS (saludo): mediana {8}{2}{2}{9}' `
+                $s[0].Region.Label $s[0].Ip ([Environment]::NewLine) $ok[0] $med $ok[-1] $ok.Count $s.Count `
+                $(if ($tls.Count) { $tls[[int][math]::Floor(($tls.Count - 1) / 2)].ToString('0.0', $es) + ' ms' } else { '—' }) $hist)
+            Set-CsStatus (TF 'Medición de {0} terminada.' $s[0].Region.Label)
         })
 }
+
+function Update-CsLangComandos { Update-CsCommands }

@@ -19,7 +19,7 @@
 <body>
 <header>
   <h1>Manual de uso</h1>
-  <p>Eureka_CloudSpeed 1.3.0 · cómo medir, comparar, consultar y exportar</p>
+  <p>Eureka_CloudSpeed 1.4.0 · cómo medir, comparar, consultar y exportar</p>
   <nav><a href="https://juanraul86.github.io/Eureka_CloudSpeed/">Web del proyecto</a><a href="index.html">Inicio</a><a href="Documentacion-tecnica.html">Documentación técnica</a><a href="Bitacora-de-versiones.html">Bitácora de versiones</a><a href="Revision-seguridad-y-confidencialidad.html">Revisión de seguridad</a></nav>
 </header>
 <main>
@@ -28,7 +28,7 @@
   <h2>Primeros pasos</h2>
   <ol>
     <li>Abre la carpeta de la herramienta y haz doble clic en <b><code>Eureka_CloudSpeed.cmd</code></b>. No necesita administrador ni instalación.</li>
-    <li>A la izquierda está el menú con las secciones. Arriba a la derecha: <b>Abrir carpeta de datos</b> y <b>Tema</b> (sistema, claro u oscuro).</li>
+    <li>A la izquierda está el menú con las secciones. Arriba a la derecha: <b>idioma</b>, <b>Abrir carpeta de datos</b> y <b>Tema</b> (sistema, claro u oscuro).</li>
     <li>La barra inferior muestra lo que está pasando y la carpeta donde se guardan tus datos.</li>
   </ol>
   <p class="note">Si usas <code>Eureka_CloudSpeed.exe</code> y Windows lo bloquea ("Smart App Control"), es porque todavía no está firmado. Usa el <code>.cmd</code>.</p>
@@ -40,6 +40,17 @@
     <div class="card"><b>¿De quién es esta IP?</b><span>Búsqueda de IP</span></div>
     <div class="card"><b>Informes</b><span>Excel, Power BI, CSV e HTML</span></div>
   </div>
+</section>
+
+<section id="idiomas">
+  <h2>Idioma de la interfaz</h2>
+  <p>La aplicación está en <b>8 idiomas</b>: español, inglés, euskera, catalán, valenciano, gallego, francés y portugués. La primera vez se usa el idioma de Windows; si no es ninguno de ellos, el español.</p>
+  <ol>
+    <li>Elige el idioma en el desplegable de la cabecera, a la izquierda de <b>Abrir carpeta de datos</b>.</li>
+    <li>El cambio es inmediato: no hace falta reiniciar ni se pierden las mediciones. La elección se guarda para la próxima vez.</li>
+  </ol>
+  <img src="img/20-idioma-ingles.png" alt="Eureka_CloudSpeed con la interfaz en inglés">
+  <p class="note">Cambian los textos, los gráficos, los países y ciudades, y el formato de los números. Se mantienen en español los informes exportados (Excel, HTML, CSV y Power BI), el histórico, el modo consola y estas guías: así las medidas DAX y los informes ya creados siguen funcionando. Los textos que publican los proveedores (incidencias, nombres de regiones, residencia de datos) se muestran en su idioma original.</p>
 </section>
 
 <section>
@@ -133,6 +144,15 @@
     <li>Doble clic en <code>Abrir_en_Power_BI.pbids</code> (o en Power BI Desktop: <i>Obtener datos &gt; Libro de Excel</i>) y carga las tablas Mediciones, Regiones y Sesiones.</li>
     <li>Pega las medidas de <code>Medidas.dax</code> y sigue <code>Guia-Power-BI.html</code>.</li>
   </ol>
+  <h3>Si no tienes Power BI Desktop</h3>
+  <p>Al pulsar <b>Power BI (histórico)</b>, la aplicación exporta los datos y, si no encuentra Power BI Desktop, te ofrece instalarlo:</p>
+  <ol>
+    <li>Calcula el tamaño y los minutos que tardará con tu conexión (descarga una muestra de 12 MB que se descarta).</li>
+    <li>Muestra un aviso con el origen, el tamaño, la duración y la licencia. <b>No se instala nada si respondes No.</b></li>
+    <li>Si respondes Sí, lo descarga y lo instala en segundo plano, sin ventanas. Puedes seguir usando la aplicación; la barra inferior indica los minutos transcurridos.</li>
+    <li>Al terminar avisa y ofrece abrir los datos exportados. Si falla, ofrece la página oficial de descarga.</li>
+  </ol>
+  <p class="note">Se instala desde Microsoft Store (sin permisos de administrador). Si la Store no está disponible se usa el instalador oficial, y entonces Windows pide permiso de administrador. En equipos de empresa, la organización puede bloquearlo. El tiempo es una estimación. Si cierras la aplicación, la instalación continúa, pero ya no te avisará.</p>
   <p class="mu">Para acumular histórico automáticamente: <code>Eureka_CloudSpeed.cmd -SinInterfaz -Etiqueta "Oficina"</code> en el Programador de tareas.</p>
 </section>
 
@@ -151,6 +171,8 @@
   <h2>Problemas frecuentes</h2>
   <table>
     <tr><th>Síntoma</th><th>Solución</th></tr>
+    <tr><td>La aplicación se abre en otro idioma</td><td>La primera vez usa el idioma de Windows. Elige el tuyo en el desplegable de la cabecera.</td></tr>
+    <tr><td>Power BI Desktop no se instala</td><td>Puede bloquearlo tu organización, o faltar espacio o <code>winget</code>. Usa la página oficial de descarga que ofrece el aviso.</td></tr>
     <tr><td>Windows bloquea el .exe</td><td>Usa <code>Eureka_CloudSpeed.cmd</code> (los .exe aún no están firmados).</td></tr>
     <tr><td>El .exe dice que los archivos no coinciden</td><td>El código ha cambiado: recompila con <code>Build\Build-Exe.ps1</code> (con la app cerrada) o usa el .cmd.</td></tr>
     <tr><td>Velocidad: el desplegable está vacío</td><td>Faltan endpoints: crea el almacenamiento con el script de Azure o AWS.</td></tr>

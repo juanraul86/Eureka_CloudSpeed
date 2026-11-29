@@ -35,6 +35,36 @@
 </section>
 
 <section>
+  <h2>1.4.0 · 29/11/2026 · Interfaz en 8 idiomas</h2>
+  <h3>Nuevo</h3>
+  <ul>
+    <li><b>8 idiomas</b> (español, inglés, euskera, catalán, valenciano, gallego, francés y portugués), con selector en la cabecera y cambio inmediato. 604 textos traducidos en <code>Lang\*.tsv</code>, con el mismo sistema que Eureka_Utils.</li>
+    <li>Se traducen las 13 secciones, los gráficos, los mensajes, los diagnósticos del estado de servicios, los países y ciudades, y el formato de los números. La primera vez se usa el idioma de Windows.</li>
+    <li>Siguen en español los informes exportados, el histórico, el modo consola y las guías (compatibilidad con Power BI y con los datos ya guardados).</li>
+    <li><b>Instalación guiada de Power BI Desktop</b> al exportar sin tenerlo: aviso con origen, tamaño, licencia y minutos estimados; instalación en segundo plano solo si se acepta. Probada con un <code>winget</code> simulado (aceptar, rechazar, error y sin winget); la instalación real no se ha ejecutado en el equipo de desarrollo.</li>
+    <li><code>CS_LANG</code> (idioma de las capturas) y <code>CS_DEMO</code> (oculta la ruta de datos al grabar vídeos).</li>
+    <li>Web del proyecto en <a href="https://juanraul86.github.io/Eureka_CloudSpeed/">GitHub Pages</a>, con <a href="https://juanraul86.github.io/Eureka_CloudSpeed/en/">página en inglés</a>, mejoras de SEO y distintivos en el README.</li>
+  </ul>
+  <h3>Cambios y seguridad</h3>
+  <ul>
+    <li>La verificación de integridad del ejecutable incluye los archivos de idioma (<code>.tsv</code>).</li>
+    <li>Pruebas automáticas: 14 (3 nuevas de idiomas). Los 8 idiomas se han recorrido en la aplicación real sin errores.</li>
+    <li><code>Crear-CuentasVelocidad.ps1</code> registra <code>Microsoft.Storage</code> en suscripciones nuevas y avisa si la región no admite clientes nuevos.</li>
+    <li>Privacidad: la bitácora ya no muestra datos de la cuenta de AWS de pruebas y el historial público se ha rehecho sin ellos.</li>
+    <li>Sin operaciones en Azure ni AWS en esta versión: no se ha creado ningún recurso.</li>
+  </ul>
+  <h3>Correcciones</h3>
+  <ul>
+    <li>Comandos: el desplegable de región mostraba el nombre interno.</li>
+    <li>Los avisos de Azure CLI y AWS CLI por la salida de errores ya no detienen los scripts; <code>Probar-Velocidad.ps1</code> no pide otro inicio de sesión si no llegó a haberla; mensaje claro si la cuenta de Azure no tiene suscripción.</li>
+  </ul>
+  <h3>Publicación</h3>
+  <ul>
+    <li>Release <a href="https://github.com/juanraul86/Eureka_CloudSpeed/releases/tag/v1.4.0">v1.4.0</a> compilada en GitHub Actions, <b>sin firmar</b> (solicitud a SignPath Foundation pendiente de respuesta), con huellas SHA-256 en las notas.</li>
+  </ul>
+</section>
+
+<section>
   <h2>1.3.0 · 19/11/2026 · Estado de servicios, pruebas sin costes residuales y privacidad</h2>
   <h3>Nuevo</h3>
   <ul>

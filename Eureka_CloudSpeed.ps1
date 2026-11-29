@@ -59,6 +59,7 @@ if (-not $SinInterfaz) {
         }
         catch { }
     }
+    . (Join-Path $root 'UI\I18n.ps1')
     . (Join-Path $root 'UI\Gui.ps1')
     . (Join-Path $root 'UI\Shell.ps1')
     foreach ($f in (Get-ChildItem (Join-Path $root 'UI\Pages') -Filter *.ps1)) { . $f.FullName }

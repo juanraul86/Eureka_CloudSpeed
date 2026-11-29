@@ -27,7 +27,7 @@ namespace CloudSpeed
     public static partial class Charts
     {
         static readonly string[] Palette = { "#2F80ED", "#F59E0B", "#10B981", "#EF4444", "#8B5CF6", "#EC4899", "#14B8A6", "#64748B" };
-        static readonly CultureInfo Es = new CultureInfo("es-ES");
+        static CultureInfo Es { get { return Loc.Culture; } }
 
         public static Brush B(string hex) { Brush b = (Brush)new BrushConverter().ConvertFromString(hex); b.Freeze(); return b; }
 
@@ -60,7 +60,7 @@ namespace CloudSpeed
         static void Empty(Canvas c, ChartTheme th, double w, double h, string msg)
         {
             c.Children.Clear(); c.Width = w; c.Height = h;
-            Text(c, msg, 0, h / 2 - 10, th.Muted, 14, false, TextAlignment.Center, w);
+            Text(c, Loc.T(msg), 0, h / 2 - 10, th.Muted, 14, false, TextAlignment.Center, w);
         }
 
         /// <summary>Ranking horizontal: barra = P50, bigote = P95.</summary>
@@ -89,10 +89,10 @@ namespace CloudSpeed
                 Ellipse dot = new Ellipse { Width = 8, Height = 8, Fill = th.CloudBrush(r.Cloud) };
                 Canvas.SetLeft(dot, 0); Canvas.SetTop(dot, y + 6); c.Children.Add(dot);
                 TextBlock lbl = Text(c, (r.Rank.HasValue ? r.Rank.Value + ". " : "") + r.Label, 14, y + 2, th.Text, 12, false, TextAlignment.Left, labelW - 14);
-                lbl.ToolTip = r.Code + " · " + r.City;
+                lbl.ToolTip = r.Code + " · " + r.Place;
                 double w50 = Math.Max(2, r.P50.Value / max * plotW);
                 Rectangle bar = new Rectangle { Width = w50, Height = rowH - 8, RadiusX = 3, RadiusY = 3, Fill = th.CloudBrush(r.Cloud) };
-                bar.ToolTip = string.Format(Es, "{0}\nP50 {1:0.0} ms · P95 {2:0.0} ms · mín {3:0.0} ms\nJitter {4:0.0} ms · pérdida {5:0.#%} · {6} muestras",
+                bar.ToolTip = Loc.F("{0}\nP50 {1:0.0} ms · P95 {2:0.0} ms · mín {3:0.0} ms\nJitter {4:0.0} ms · pérdida {5:0.#%} · {6} muestras",
                     r.Label, r.P50, r.P95, r.Min, r.Jitter, r.Loss, r.Count);
                 Canvas.SetLeft(bar, plotX); Canvas.SetTop(bar, y + 4); c.Children.Add(bar);
                 if (r.P95.HasValue && r.P95.Value > r.P50.Value)
@@ -177,13 +177,13 @@ namespace CloudSpeed
                     double x = single ? left + pw / 2 : left + pw * ((when - t0).TotalSeconds / span);
                     double y = top + ph - ph * Math.Min(1, p.Value / max);
                     pl.Points.Add(new Point(x, y));
-                    Ellipse e = new Ellipse { Width = 7, Height = 7, Fill = col, ToolTip = string.Format(Es, "{0}\nRonda {1} · {2:HH:mm:ss}\nMediana {3:0.0} ms", rows[k].Label, p.Key, when, p.Value) };
+                    Ellipse e = new Ellipse { Width = 7, Height = 7, Fill = col, ToolTip = Loc.F("{0}\nRonda {1} · {2:HH:mm:ss}\nMediana {3:0.0} ms", rows[k].Label, p.Key, when, p.Value) };
                     Canvas.SetLeft(e, x - 3.5); Canvas.SetTop(e, y - 3.5); c.Children.Add(e);
                 }
                 if (pl.Points.Count > 1) c.Children.Insert(0, pl);
             }
             if (single)
-                Text(c, "Solo hay una ronda: activa el modo continuo para ver la evolución.", left, top + 6, th.Muted, 12, false, TextAlignment.Left, pw);
+                Text(c, Loc.T("Solo hay una ronda: activa el modo continuo para ver la evolución."), left, top + 6, th.Muted, 12, false, TextAlignment.Left, pw);
         }
 
         /// <summary>Mejor región de cada nube por geografía (columnas agrupadas).</summary>
@@ -209,7 +209,7 @@ namespace CloudSpeed
             {
                 Rectangle sw = new Rectangle { Width = 12, Height = 12, RadiusX = 2, RadiusY = 2, Fill = th.CloudBrush(cl) };
                 Canvas.SetLeft(sw, lx); Canvas.SetTop(sw, 10); c.Children.Add(sw);
-                Text(c, "Mejor región de " + cl, lx + 18, 7, th.Text, 12, false, TextAlignment.Left, 0);
+                Text(c, Loc.F("Mejor región de {0}", cl), lx + 18, 7, th.Text, 12, false, TextAlignment.Left, 0);
                 lx += 190;
             }
             double gw = pw / Math.Max(1, gs.Count);
@@ -224,11 +224,11 @@ namespace CloudSpeed
                     double h = ph * Math.Min(1, best.P50.Value / max);
                     double x = gx + ci * bw;
                     Rectangle bar = new Rectangle { Width = bw - 6, Height = Math.Max(2, h), RadiusX = 3, RadiusY = 3, Fill = th.CloudBrush(best.Cloud) };
-                    bar.ToolTip = string.Format(Es, "{0}\n{1} ({2})\nP50 {3:0.0} ms", gs[gi], best.Label, best.Code, best.P50);
+                    bar.ToolTip = string.Format(Es, "{0}\n{1} ({2})\nP50 {3:0.0} ms", Loc.T(gs[gi]), best.Label, best.Code, best.P50);
                     Canvas.SetLeft(bar, x + 3); Canvas.SetTop(bar, top + ph - Math.Max(2, h)); c.Children.Add(bar);
                     Text(c, best.P50.Value.ToString("0", Es), x, top + ph - h - 18, th.Text, 11, true, TextAlignment.Center, bw);
                 }
-                Text(c, gs[gi], left + gi * gw, top + ph + 8, th.Text, 12, false, TextAlignment.Center, gw);
+                Text(c, Loc.T(gs[gi]), left + gi * gw, top + ph + 8, th.Text, 12, false, TextAlignment.Center, gw);
             }
         }
     }

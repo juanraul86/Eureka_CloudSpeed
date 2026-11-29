@@ -9,6 +9,9 @@ function Import-CsXaml([string]$Path) {
         $el = $root.FindName($name)
         if ($null -ne $el) { $script:Ui[$name] = $el }
     }
+    # Textos originales de la página y, si la interfaz no está en español, su traducción
+    Register-CsI18nTree $root
+    Update-CsI18nTree
     return $root
 }
 
@@ -38,7 +41,7 @@ function Show-CsPage([string]$Tag) {
             $script:Pages[$Tag] = $root
             [void]$script:Ui.PageHost.Children.Add($root)
         }
-        catch { Show-CsMessage ("No se pudo abrir la sección {0}:`n{1}" -f $Tag, $_.Exception.Message) 'Error'; return }
+        catch { Show-CsMessage (TF "No se pudo abrir la sección {0}:`n{1}" $Tag $_.Exception.Message) 'Error'; return }
     }
     foreach ($k in $script:Pages.Keys) { $script:Pages[$k].Visibility = $(if ($k -eq $Tag) { 'Visible' } else { 'Collapsed' }) }
     $script:G.Page = $Tag
@@ -46,7 +49,7 @@ function Show-CsPage([string]$Tag) {
         $script:PageInit[$Tag] = $true
         $fn = "Initialize-CsPage$Tag"
         if (Get-Command $fn -ErrorAction SilentlyContinue) {
-            try { & $fn } catch { Show-CsMessage ("Error al preparar la sección {0}:`n{1}" -f $Tag, $_.Exception.Message) 'Error' }
+            try { & $fn } catch { Show-CsMessage (TF "Error al preparar la sección {0}:`n{1}" $Tag $_.Exception.Message) 'Error' }
         }
     }
     $fn = "Show-CsPage$Tag"
@@ -56,6 +59,7 @@ function Show-CsPage([string]$Tag) {
 
 function Invoke-CsPagesTick {
     if (Get-Command Invoke-CsStatusAuto -ErrorAction SilentlyContinue) { Invoke-CsStatusAuto }
+    if (Get-Command Invoke-CsPowerBITick -ErrorAction SilentlyContinue) { Invoke-CsPowerBITick }
     $p = $script:G.Page
     if (-not $p -or $p -eq 'Latencia') { return }
     $fn = "Update-CsPage$p"
@@ -109,7 +113,7 @@ function Invoke-CsJobsTick {
 # ------------------------------------------------------------------ utilidades
 
 function Copy-CsText([string]$Text, [string]$What = 'Texto') {
-    try { [System.Windows.Clipboard]::SetText($Text); Set-CsStatus "$What copiado al portapapeles." } catch { Set-CsStatus 'No se pudo copiar al portapapeles.' }
+    try { [System.Windows.Clipboard]::SetText($Text); Set-CsStatus (TF '{0} copiado al portapapeles.' (T $What)) } catch { Set-CsStatus 'No se pudo copiar al portapapeles.' }
 }
 
 function Save-CsFileDialog([string]$Name, [string]$Filter = 'CSV (*.csv)|*.csv') {
@@ -136,7 +140,7 @@ function Export-CsObjects($Objects, [string]$Name) {
     }
     # Punto y coma: Excel en español lo abre directamente en columnas
     @($safe) | Export-Csv -Path $f -NoTypeInformation -Encoding UTF8 -Delimiter ';'
-    Set-CsStatus "Exportado: $f"
+    Set-CsStatus (TF 'Exportado: {0}' $f)
     Start-Process explorer.exe "/select,`"$f`""
 }
 
@@ -163,16 +167,16 @@ function Start-CsQuickTest {
 
 function Show-CsConnection {
     $script:Ui.BtnConn.IsEnabled = $false
-    $script:Ui.TxtConn.Text = 'Consultando…'
+    $script:Ui.TxtConn.Text = T 'Consultando…'
     [void](Start-CsJob -Status 'Consultando tu conexión en ipinfo.io…' -Script {
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
             Invoke-RestMethod -Uri 'https://ipinfo.io/json' -TimeoutSec 10 -UseBasicParsing
         } -OnDone {
             param($r, $err)
             $script:Ui.BtnConn.IsEnabled = $true
-            if ($err -or -not $r) { $script:Ui.TxtConn.Text = "No se pudo consultar: $err"; return }
+            if ($err -or -not $r) { $script:Ui.TxtConn.Text = TF 'No se pudo consultar: {0}' $err; return }
             $x = @($r)[0]
-            $script:Ui.TxtConn.Text = "IP pública: $($x.ip)`nUbicación: $($x.city), $($x.region) ($($x.country))`nOperador: $($x.org)"
+            $script:Ui.TxtConn.Text = TF "IP pública: {0}`nUbicación: {1}, {2} ({3})`nOperador: {4}" $x.ip $x.city $x.region $x.country $x.org
             Set-CsStatus 'Conexión consultada.'
         })
 }

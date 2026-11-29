@@ -42,14 +42,14 @@
                 <DataTemplate>
                   <StackPanel Orientation="Horizontal">
                     <Ellipse Width="10" Height="10" Fill="{Binding LevelColor}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding State}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding StateText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                   </StackPanel>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="Proveedor" Binding="{Binding Provider}" Width="130" MinWidth="130"/>
-            <DataGridTextColumn Header="Servicio" Binding="{Binding Service}" Width="200" MinWidth="170"/>
-            <DataGridTextColumn Header="Detalle" Binding="{Binding Detail}" Width="*" MinWidth="200">
+            <DataGridTextColumn Header="Proveedor" Binding="{Binding ProviderText}" Width="130" MinWidth="130"/>
+            <DataGridTextColumn Header="Servicio" Binding="{Binding ServiceText}" Width="200" MinWidth="170"/>
+            <DataGridTextColumn Header="Detalle" Binding="{Binding DetailText}" Width="*" MinWidth="200">
               <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,4"/></Style></DataGridTextColumn.ElementStyle>
             </DataGridTextColumn>
             <DataGridTextColumn Header="Actualizado" Binding="{Binding Updated}" Width="120" MinWidth="120"/>
@@ -67,18 +67,18 @@
                 <DataTemplate>
                   <StackPanel Orientation="Horizontal">
                     <Ellipse Width="10" Height="10" Fill="{Binding LevelColor}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding State}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding StateText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                   </StackPanel>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="Proveedor" Binding="{Binding Provider}" Width="130" MinWidth="130"/>
-            <DataGridTextColumn Header="Servicio" Binding="{Binding Service}" Width="1.2*" MinWidth="170"/>
+            <DataGridTextColumn Header="Proveedor" Binding="{Binding ProviderText}" Width="130" MinWidth="130"/>
+            <DataGridTextColumn Header="Servicio" Binding="{Binding ServiceText}" Width="1.2*" MinWidth="170"/>
             <DataGridTextColumn Header="Host" Binding="{Binding Host}" Width="*" MinWidth="150"/>
             <DataGridTextColumn Header="DNS" Binding="{Binding DnsMs, StringFormat={}{0:0} ms}" Width="64" MinWidth="64" ElementStyle="{StaticResource Num}"/>
             <DataGridTextColumn Header="Conexión" Binding="{Binding ConnectMs, StringFormat={}{0:0} ms}" Width="80" MinWidth="80" ElementStyle="{StaticResource Num}"/>
             <DataGridTextColumn Header="HTTPS" Binding="{Binding HttpMs, StringFormat={}{0:0} ms}" Width="72" MinWidth="72" ElementStyle="{StaticResource Num}"/>
-            <DataGridTextColumn Header="Detalle" Binding="{Binding Detail}" Width="*" MinWidth="140"/>
+            <DataGridTextColumn Header="Detalle" Binding="{Binding DetailText}" Width="*" MinWidth="140"/>
           </DataGrid.Columns>
         </DataGrid>
       </DockPanel>

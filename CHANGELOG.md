@@ -2,7 +2,15 @@
 
 La bitácora completa (con lo que se publica en cada versión y el registro de operaciones en la nube) está en [`Docs/Bitacora-de-versiones.html`](Docs/Bitacora-de-versiones.html). Cada compilación deja en `Dist/MANIFIESTO-v<versión>.txt` las huellas SHA-256 y la lista de archivos publicados.
 
-## Sin publicar (irá en 1.3.1, la primera versión firmada)
+## 1.4.0 · 29/11/2026
+- Nuevo: **interfaz en 8 idiomas** (español, inglés, euskera, catalán, valenciano, gallego, francés y portugués), con selector en la cabecera. El cambio es inmediato, sin reiniciar, y la elección se guarda. La primera vez se usa el idioma de Windows. También se traducen los gráficos, los mensajes, los países y ciudades, y el formato de los números.
+- Nuevo: al exportar a **Power BI** sin tener Power BI Desktop, la aplicación ofrece descargarlo e instalarlo en segundo plano. Antes avisa del origen, el tamaño, la licencia y los minutos que tardará con tu conexión; nunca instala nada sin confirmación.
+- Las traducciones están en `Lang\*.tsv` (mismo sistema que Eureka_Utils) y forman parte de la verificación de integridad del ejecutable.
+- Los informes de Excel, HTML, CSV y Power BI, el histórico, el modo consola y las guías siguen en español (las medidas DAX y las consultas dependen de esos nombres).
+- Nuevo: `CS_LANG=<código>` para capturas y demostraciones en un idioma concreto.
+- Pruebas automáticas: de 11 a 14 (columnas y huecos de las traducciones, textos sin traducir y cambio de idioma).
+- Corrección: en **Comandos**, el desplegable de región mostraba el nombre interno en lugar de la región.
+- Capturas de la documentación y de la web actualizadas; la página en inglés tiene capturas en inglés.
 - Corrección: los avisos que Azure CLI y AWS CLI escriben por la salida de errores ya no detienen los scripts de `Herramientas/`.
 - Corrección: `Probar-Velocidad.ps1` no intenta borrar ni pide otro inicio de sesión si no llegó a haber sesión; siempre pregunta por la sesión al final.
 - Mensaje claro cuando la cuenta de Azure no tiene ninguna suscripción.

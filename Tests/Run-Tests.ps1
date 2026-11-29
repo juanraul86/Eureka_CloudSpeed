@@ -13,6 +13,7 @@
       - protección de CSV contra inyección de fórmulas;
       - generación de un .xlsx válido (estructura OOXML);
       - lógica del diagnóstico del Estado de servicios;
+      - traducciones: 8 columnas, mismos huecos {0} en cada idioma y todos los textos de la interfaz traducidos;
       - controles estáticos de seguridad (sin secretos, TLS, código dinámico, https).
     Código de salida: 0 si todo pasa, 1 si algo falla.
 #>
@@ -97,6 +98,7 @@ Test-Case 'Excel (.xlsx) válido con tablas y gráfico' {
 Test-Case 'Diagnóstico del Estado de servicios' {
     function Set-CsStatus($t) {}
     function Get-CsBrush($h) { $h }
+    . (Join-Path $root 'UI\I18n.ps1')
     . (Join-Path $root 'UI\Pages\Estado.ps1')
     function New-TRow($src, $prov, $svc, $lvl) { $x = New-Object CloudSpeed.StatusRow; $x.Source = $src; $x.Provider = $prov; $x.Service = $svc; $x.Level = $lvl; $x }
     $script:G = @{ Page = 'Estado' }
@@ -114,6 +116,58 @@ Test-Case 'Diagnóstico del Estado de servicios' {
         if ($script:Ui.TxtStBanner.Text -notmatch [regex]::Escape($k.Expect)) { throw "$($k.N): '$($script:Ui.TxtStBanner.Text)'" }
     }
     "$($cases.Count) escenarios"
+}
+$langKeys = New-Object 'System.Collections.Generic.HashSet[string]'
+Test-Case 'Idiomas: columnas, huecos y saltos de línea' {
+    $bad = @(); $n = 0
+    foreach ($f in (Get-ChildItem (Join-Path $root 'Lang') -Filter *.tsv)) {
+        $lines = [IO.File]::ReadAllLines($f.FullName, [Text.Encoding]::UTF8)
+        if ($lines[0] -ne 'es|en|fr|pt|eu|ca|ca-valencia|gl') { $bad += "$($f.Name): cabecera" }
+        for ($i = 1; $i -lt $lines.Count; $i++) {
+            $l = $lines[$i]
+            if (-not $l.Trim() -or $l.StartsWith('#')) { continue }
+            $c = $l.Split('|'); $n++
+            if ($c.Count -ne 8) { $bad += "$($f.Name):$($i + 1) tiene $($c.Count) columnas"; continue }
+            if (-not $langKeys.Add($c[0].Replace('\n', "`n"))) { $bad += "$($f.Name):$($i + 1) repetido" }
+            $ph = { param($s) (@([regex]::Matches($s, '\{[^}]*\}|\\n') | ForEach-Object Value | Sort-Object) -join ' ') }
+            foreach ($j in 1..7) {
+                if (-not $c[$j].Trim()) { if ($j -ne 6) { $bad += "$($f.Name):$($i + 1) columna $($j + 1) vacía" }; continue }
+                if ((& $ph $c[$j]) -ne (& $ph $c[0])) { $bad += "$($f.Name):$($i + 1) columna $($j + 1): huecos distintos" }
+            }
+        }
+    }
+    if ($bad) { throw ($bad[0..4] -join '; ') }
+    "$n textos, 7 traducciones"
+}
+Test-Case 'Idiomas: todos los textos de la interfaz traducidos' {
+    $texts = @()
+    foreach ($f in @(Get-ChildItem (Join-Path $root 'UI\Pages') -Filter *.xaml) + (Get-Item (Join-Path $root 'UI\MainWindow.xaml'))) {
+        [xml]$x = Get-Content $f.FullName -Raw -Encoding UTF8
+        $texts += @($x.SelectNodes('//@Text|//@Content|//@Header|//@ToolTip') | ForEach-Object Value | Where-Object { $_ -notmatch '^\{' })
+    }
+    foreach ($f in Get-ChildItem (Join-Path $root 'UI') -Recurse -Filter *.ps1) {
+        $s = Get-Content $f.FullName -Raw -Encoding UTF8
+        foreach ($p in "(?<![\w-])TF? '((?:[^']|'')+)'", "Loc\]::[TF]\('((?:[^']|'')+)'", "(?:Set-CsStatus|Show-CsMessage|-Status) '((?:[^']|'')+)'") { $texts += @([regex]::Matches($s, $p) | ForEach-Object { $_.Groups[1].Value.Replace("''", "'") }) }
+        $texts += @([regex]::Matches($s, '(?<![\w-])TF? "([^"]+)"') | ForEach-Object { $_.Groups[1].Value.Replace('`n', "`n") })
+    }
+    foreach ($f in Get-ChildItem (Join-Path $root 'Engine') -Filter *.cs) { $texts += @([regex]::Matches((Get-Content $f.FullName -Raw -Encoding UTF8), '(?:Loc\.[TF]\(|Empty\([^"\r\n]*, )"((?:[^"\\]|\\.)+)"') | ForEach-Object { $_.Groups[1].Value.Replace('\n', "`n") }) }
+    # Marcas, unidades, dominios y nombres propios: iguales en todos los idiomas
+    $same = '^(Eureka_CloudSpeed|PsPing \(Sysinternals, Windows\)|Host|AWS|AWS \(EC2\)|Azure|Azure (Public|China|US Government|global|China \(21Vianet\))|Azure vs AWS|Azure(Cloud \(global\)|USGovernment|ChinaCloud)|Linux|Windows|jitter —|[a-z0-9.-]+\.(com|net)|[A-Z]?[a-z]?[A-Z]+v?\d?|P\d\d|— M?bps|\d+ (s|MiB)|v[\d.]+|vCPU|n|#)$'
+    $miss = @($texts | ForEach-Object { $_.Trim() } | Where-Object { $_ -cmatch '[A-Za-zÁ-ú]{2}' -and $_ -cnotmatch $same -and $_ -notmatch '^\{0\}\{1\}' -and $_ -notmatch '^— ' -and -not $langKeys.Contains($_) } | Select-Object -Unique)
+    if ($miss) { throw ("{0} sin traducir: {1}" -f $miss.Count, ($miss[0..5] -join ' / ')) }
+    "$(@($texts | Select-Object -Unique).Count) textos"
+}
+Test-Case 'Idiomas: el cambio de idioma traduce y da formato a los números' {
+    . (Join-Path $root 'UI\I18n.ps1')
+    Import-CsTranslations $root
+    [void](Select-CsLanguageTable 'en')
+    if ((T 'Pérdida') -ne 'Loss') { throw 'No traduce al inglés' }
+    if ((TF '{0:0.0} ms' 1.5) -ne '1.5 ms') { throw (TF '{0:0.0} ms' 1.5) }
+    [void](Select-CsLanguageTable 'ca-valencia')
+    if ((T 'Servicio') -ne 'Servici' -or (T 'Pérdida') -ne 'Pèrdua') { throw 'El valenciano no recurre al catalán' }
+    $lang = Select-CsLanguageTable 'xx'
+    if ($lang.Code -ne 'es' -or (T 'Pérdida') -ne 'Pérdida' -or (TF '{0:0.0} ms' 1.5) -ne '1,5 ms') { throw 'No vuelve al español' }
+    "$($script:Languages.Count) idiomas"
 }
 Test-Case 'Controles estáticos de seguridad' {
     $src = Get-ChildItem $root -Recurse -File -Include *.ps1, *.psm1, *.cs | Where-Object { $_.FullName -notmatch '\\(Dist|Build\\obj|\.git|Tests)\\' -and $_.Name -ne 'Verificar-Cumplimiento.ps1' }

@@ -9,6 +9,7 @@
     <Border DockPanel.Dock="Top" Background="{DynamicResource Header}" Padding="20,12">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+          <ComboBox x:Name="CmbLang" Width="120" ToolTip="Idioma de la interfaz" VerticalAlignment="Center"/>
           <Button x:Name="BtnFolder" Style="{StaticResource HeaderButton}" Content="Abrir carpeta de datos"/>
           <Button x:Name="BtnTheme" Style="{StaticResource HeaderButton}" Content="Tema: sistema"/>
         </StackPanel>

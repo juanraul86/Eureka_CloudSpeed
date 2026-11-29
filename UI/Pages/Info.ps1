@@ -12,21 +12,32 @@ function Get-CsRegionDirectory {
         $acc = $(if ($r.cloud -eq 'Prevista') { 'Anunciada' } elseif ($r.restricted) { 'Restringida' } elseif ($r.cloud -eq 'Global') { 'Pública' } else { $script:CloudLabel[$r.cloud] })
         [void]$list.Add([pscustomobject]@{ Cloud = $r.cloud; Key = "Azure|$($r.code)"; Name = $r.name; Code = $r.code; Location = $r.location; Geography = $r.geography; Group = $r.group
                 Zones = [int]$r.zones; ZonesText = $(if ($r.zones) { "$($r.zones)" } else { '—' }); Paired = $(if ($r.paired) { $r.paired } else { '—' }); Access = $acc
-                Residency = $r.residency; Lat = $r.lat; Lon = $r.lon; Year = $r.year; Link = $r.link; LatencyText = ''; LatencySort = [double]::MaxValue })
+                Residency = $r.residency; Lat = $r.lat; Lon = $r.lon; Year = $r.year; Link = $r.link; LatencyText = ''; LatencySort = [double]::MaxValue
+                LocationText = ''; GeographyText = ''; GroupText = ''; AccessText = ''; City = $null; Country = $null })
     }
     foreach ($r in ($script:Cat.Regions | Where-Object Cloud -eq 'AWS')) {
         [void]$list.Add([pscustomobject]@{ Cloud = 'AWS'; Key = $r.Key; Name = $r.Name; Code = $r.Code; Location = "$($r.City), $($r.Country)"; Geography = $r.Country; Group = $r.Geo
                 Zones = 0; ZonesText = '—'; Paired = '—'; Access = $(if ($script:AwsOptIn -contains $r.Code) { 'Opt-in (activar en la cuenta)' } else { 'Pública' })
-                Residency = ''; Lat = $r.Lat; Lon = $r.Lon; Year = $null; Link = ''; LatencyText = ''; LatencySort = [double]::MaxValue })
+                Residency = ''; Lat = $r.Lat; Lon = $r.Lon; Year = $null; Link = ''; LatencyText = ''; LatencySort = [double]::MaxValue
+                LocationText = ''; GeographyText = ''; GroupText = ''; AccessText = ''; City = $r.City; Country = $r.Country })
     }
     $script:RegionDir = $list
+    Update-CsRegionTexts
     return $list
+}
+
+function Update-CsRegionTexts {
+    # Textos en el idioma de la interfaz (los originales se usan al filtrar por nube y en los CSV)
+    foreach ($d in $script:RegionDir) {
+        $d.LocationText = $(if ($d.City) { "$(T $d.City), $(T $d.Country)" } else { $d.Location })
+        $d.GeographyText = T $d.Geography; $d.GroupText = T $d.Group; $d.AccessText = T $d.Access
+    }
 }
 
 function Update-CsRegionLatency {
     foreach ($d in (Get-CsRegionDirectory)) {
         $row = $script:Map[$d.Key]
-        if ($row -and $null -ne $row.P50) { $d.LatencyText = '{0:0.0} ms' -f $row.P50; $d.LatencySort = [double]$row.P50 }
+        if ($row -and $null -ne $row.P50) { $d.LatencyText = TF '{0:0.0} ms' $row.P50; $d.LatencySort = [double]$row.P50 }
         else { $d.LatencyText = ''; $d.LatencySort = [double]::MaxValue }
     }
 }
@@ -57,36 +68,36 @@ function Show-CsPageRegiones { Update-CsRegionLatency; if ($script:PageInit.Regi
 function Update-CsRegGroups {
     $u = $script:Ui
     $cloud = [string]$u.CmbRegCloud.SelectedItem.Tag
-    $groups = @((Get-CsRegionDirectory) | Where-Object Cloud -eq $cloud | ForEach-Object Group | Where-Object { $_ } | Sort-Object -Unique)
-    $u.CmbRegGroup.ItemsSource = @('Todos') + $groups
+    $groups = @((Get-CsRegionDirectory) | Where-Object Cloud -eq $cloud | ForEach-Object GroupText | Where-Object { $_ } | Sort-Object -Unique)
+    $u.CmbRegGroup.ItemsSource = @(T 'Todos') + $groups
     $u.CmbRegGroup.SelectedIndex = 0
 }
 
 function Update-CsRegList {
     $u = $script:Ui
     $cloud = [string]$u.CmbRegCloud.SelectedItem.Tag
-    $grp = [string]$u.CmbRegGroup.SelectedItem
+    $grp = $(if ($u.CmbRegGroup.SelectedIndex -gt 0) { [string]$u.CmbRegGroup.SelectedItem })
     $z = $u.CmbRegZones.SelectedIndex
     $q = $u.TxtRegSearch.Text.Trim()
     $rows = @((Get-CsRegionDirectory) | Where-Object {
-            $_.Cloud -eq $cloud -and ($grp -eq 'Todos' -or -not $grp -or $_.Group -eq $grp) -and
+            $_.Cloud -eq $cloud -and (-not $grp -or $_.GroupText -eq $grp) -and
             ($z -eq 0 -or ($z -eq 1 -and $_.Zones -gt 0) -or ($z -eq 2 -and $_.Zones -eq 0)) -and
-            (-not $q -or "$($_.Name) $($_.Code) $($_.Location) $($_.Geography) $($_.Group)" -like "*$q*")
+            (-not $q -or "$($_.Name) $($_.Code) $($_.Location) $($_.Geography) $($_.Group) $($_.LocationText) $($_.GeographyText)" -like "*$q*")
         } | Sort-Object Name)
     $script:RegShown = $rows
     $geo = [bool]$u.RbRegGeo.IsChecked
     $u.GridReg.Visibility = $(if ($geo) { 'Collapsed' } else { 'Visible' })
     $u.GridGeo.Visibility = $(if ($geo) { 'Visible' } else { 'Collapsed' })
     if ($geo) {
-        $u.GridGeo.ItemsSource = @($rows | Group-Object Geography | Sort-Object Name | ForEach-Object {
+        $u.GridGeo.ItemsSource = @($rows | Group-Object GeographyText | Sort-Object Name | ForEach-Object {
                 [pscustomobject]@{ Geography = $_.Name; Count = $_.Count; WithZones = @($_.Group | Where-Object Zones -gt 0).Count
                     Regions = ($_.Group | ForEach-Object { $_.Name + $(if ($_.Zones) { ' (AZ)' } else { '' }) }) -join ' · ' }
             })
     }
     else { $u.GridReg.ItemsSource = $rows }
     $zones = @($rows | Where-Object Zones -gt 0).Count
-    $u.TxtRegInfo.Text = "$($rows.Count) regiones · $zones con zonas de disponibilidad · $(@($rows | Group-Object Geography).Count) geografías" +
-    $(if ($cloud -eq 'AWS') { ' · AWS: las regiones opt-in hay que activarlas en la cuenta antes de usarlas.' } elseif ($cloud -eq 'Prevista') { ' · Regiones anunciadas, todavía no disponibles.' } else { '' })
+    $u.TxtRegInfo.Text = (TF '{0} regiones · {1} con zonas de disponibilidad · {2} geografías' $rows.Count $zones (@($rows | Group-Object Geography).Count)) +
+    $(if ($cloud -eq 'AWS') { ' · ' + (T 'AWS: las regiones opt-in hay que activarlas en la cuenta antes de usarlas.') } elseif ($cloud -eq 'Prevista') { ' · ' + (T 'Regiones anunciadas, todavía no disponibles.') } else { '' })
 }
 
 # ------------------------------------------------------------------ mapa
@@ -101,7 +112,7 @@ function Initialize-CsPageMapa {
     $u.HostWorld.Add_SizeChanged({ $script:G.PagesDirty = $true })
     $u.BtnMapMeasure.Add_Click({ Start-CsMapMeasure })
     $script:MapClick = [Action[object]] { param($d) Select-CsMapRegion $d }
-    $u.TxtMapLegend.Text = "Por nube: azul Azure · ámbar AWS · rojo Azure China · morado Azure US Gov · gris (hueco) prevista.`nPor latencia: verde < 50 ms · lima < 100 · ámbar < 175 · rojo ≥ 175 · hueco sin medir."
+    Set-CsMapLegend
 }
 
 function Show-CsPageMapa {
@@ -136,7 +147,7 @@ function Update-CsPageMapa {
         else { $p.Color = $script:CloudMapColor[$d.Cloud]; $p.Size = 9; $p.Hollow = $d.Cloud -eq 'Prevista' }
         if ($match) { $p.Size = 15 }
         if ($q -and -not $match) { $p.Label = '' }
-        $p.Tip = "$($script:CloudLabel[$d.Cloud]) · $($d.Name)`n$($d.Location)" + $(if ($d.LatencyText) { "`nLatencia: $($d.LatencyText)" } else { '' })
+        $p.Tip = "$(T $script:CloudLabel[$d.Cloud]) · $($d.Name)`n$($d.LocationText)" + $(if ($d.LatencyText) { "`n$(T 'Latencia'): $($d.LatencyText)" } else { '' })
         $pts.Add($p)
     }
     $b = [double[]](([string]$u.CmbMapZoom.SelectedItem.Tag) -split ',')
@@ -148,12 +159,12 @@ function Select-CsMapRegion($d) {
     $u = $script:Ui
     $script:MapSel = $d
     $u.TxtMapName.Text = "$($d.Name)"
-    $lines = @("Nube: $($script:CloudLabel[$d.Cloud])", "Id: $($d.Code)", "Ubicación: $($d.Location)", "Geografía: $($d.Geography)")
-    if ($d.Cloud -ne 'AWS') { $lines += "Zonas de disponibilidad: $($d.ZonesText)", "Región emparejada: $($d.Paired)" }
-    $lines += "Acceso: $($d.Access)"
-    if ($d.Residency) { $lines += "Residencia de datos: $($d.Residency)" }
-    if ($d.Year) { $lines += "Abierta en: $($d.Year)" }
-    if ($d.LatencyText) { $lines += "Latencia medida (P50): $($d.LatencyText)" }
+    $lines = @("$(T 'Nube'): $(T $script:CloudLabel[$d.Cloud])", "Id: $($d.Code)", "$(T 'Ubicación'): $($d.LocationText)", "$(T 'Geografía'): $($d.GeographyText)")
+    if ($d.Cloud -ne 'AWS') { $lines += "$(T 'Zonas de disponibilidad'): $($d.ZonesText)", "$(T 'Región emparejada'): $($d.Paired)" }
+    $lines += "$(T 'Acceso'): $($d.AccessText)"
+    if ($d.Residency) { $lines += "$(T 'Residencia de datos'): $($d.Residency)" }
+    if ($d.Year) { $lines += "$(T 'Abierta en'): $($d.Year)" }
+    if ($d.LatencyText) { $lines += "$(T 'Latencia medida (P50)'): $($d.LatencyText)" }
     $u.TxtMapDetails.Text = $lines -join "`n"
     $info = $script:Cat.Regions | Where-Object Key -eq $d.Key | Select-Object -First 1
     $u.BtnMapMeasure.IsEnabled = [bool]($info -and $info.HasEndpoint)
@@ -164,7 +175,7 @@ function Start-CsMapMeasure {
     $r = $script:MapSelInfo
     if (-not $r) { return }
     $script:Ui.BtnMapMeasure.IsEnabled = $false
-    [void](Start-CsJob -Status "Midiendo $($r.Label)…" -Arguments @($r) -Script {
+    [void](Start-CsJob -Status (TF 'Midiendo {0}…' $r.Label) -Arguments @($r) -Script {
             param($r)
             $e = New-Object CloudSpeed.ProbeEngine; $e.Samples = 10; $e.GapMs = 60
             [CloudSpeed.Runner]::RunBlocking($e, [CloudSpeed.RegionInfo[]]@($r), 1, $null)
@@ -180,33 +191,42 @@ function Start-CsMapMeasure {
             Update-CsRegionLatency
             Select-CsMapRegion $script:MapSel
             $script:G.PagesDirty = $true
-            Set-CsStatus ("{0}: {1:0.0} ms (P50 de {2} muestras)" -f $row.Label, $row.P50, $row.Count)
+            Set-CsStatus (TF '{0}: {1:0.0} ms (P50 de {2} muestras)' $row.Label $row.P50 $row.Count)
         })
 }
 
 # ------------------------------------------------------------------ nubes soberanas y entornos
 
-function Initialize-CsPageNubes {
+function Show-CsCloudCards {
     $u = $script:Ui
     $env = Get-CsJson 'azure-environments.json'
     $dir = Get-CsRegionDirectory
     $count = @{ AzureCloud = @($dir | Where-Object Cloud -eq 'Global').Count; AzureUSGovernment = @($dir | Where-Object Cloud -eq 'USGov').Count; AzureChinaCloud = @($dir | Where-Object Cloud -eq 'China').Count }
+    $u.PanelClouds.Children.Clear()
     foreach ($c in $env.clouds) {
         $b = New-Object System.Windows.Controls.Border
         $b.Style = $u.Window.FindResource('Card')
         $b.Margin = '0,0,10,0'
         $sp = New-Object System.Windows.Controls.StackPanel
         $t = New-Object System.Windows.Controls.TextBlock -Property @{ Text = $c.name; FontSize = 16; FontWeight = 'SemiBold' }
-        $s = New-Object System.Windows.Controls.TextBlock -Property @{ Text = "$($c.id) · $($c.nick) · $($count[$c.id]) regiones"; Style = $u.Window.FindResource('Muted') }
-        $d = New-Object System.Windows.Controls.TextBlock -Property @{ Text = $c.description; TextWrapping = 'Wrap'; Margin = '0,8,0,4' }
-        $m = New-Object System.Windows.Controls.TextBlock -Property @{ Text = "Para: $($c.market)`nOpera: $($c.operator)"; TextWrapping = 'Wrap'; Style = $u.Window.FindResource('Muted') }
-        $btn = New-Object System.Windows.Controls.Button -Property @{ Content = "Abrir $($c.portal -replace 'https://', '')"; HorizontalAlignment = 'Left'; Margin = '0,8,0,0'; Tag = $c.portal }
+        $s = New-Object System.Windows.Controls.TextBlock -Property @{ Text = "$($c.id) · $(T $c.nick) · $(TF '{0} regiones' $count[$c.id])"; Style = $u.Window.FindResource('Muted') }
+        $d = New-Object System.Windows.Controls.TextBlock -Property @{ Text = (T $c.description); TextWrapping = 'Wrap'; Margin = '0,8,0,4' }
+        $m = New-Object System.Windows.Controls.TextBlock -Property @{ Text = "$(T 'Para'): $(T $c.market)`n$(T 'Opera'): $(T $c.operator)"; TextWrapping = 'Wrap'; Style = $u.Window.FindResource('Muted') }
+        $btn = New-Object System.Windows.Controls.Button -Property @{ Content = (TF 'Abrir {0}' ($c.portal -replace 'https://', '')); HorizontalAlignment = 'Left'; Margin = '0,8,0,0'; Tag = $c.portal }
         # Solo se abren direcciones https (el catálogo es un archivo editable: nunca se lanza otra cosa)
         $btn.Add_Click({ param($x) if ([string]$x.Tag -match '^https://[\w.-]+(/[\w./?=&%-]*)?$') { Start-Process ([string]$x.Tag) } })
         foreach ($e in $t, $s, $d, $m, $btn) { [void]$sp.Children.Add($e) }
         $b.Child = $sp
         [void]$u.PanelClouds.Children.Add($b)
     }
+}
+
+function Update-CsLangNubes { Show-CsCloudCards }
+
+function Initialize-CsPageNubes {
+    $u = $script:Ui
+    $env = Get-CsJson 'azure-environments.json'
+    Show-CsCloudCards
     $script:EnvRows = @($env.properties | ForEach-Object { [pscustomobject]@{ Property = $_[0]; Global = $_[1]; USGov = $_[2]; China = $_[3] } })
     $u.GridEnv.ItemsSource = $script:EnvRows
     $u.TxtEnvSearch.Add_TextChanged({
@@ -229,4 +249,18 @@ function Initialize-CsPageNubes {
                 Set-CsStatus 'Entornos leídos de Az.Accounts (Get-AzEnvironment).'
             })
     }
+}
+
+# ------------------------------------------------------------------ cambio de idioma
+
+function Set-CsMapLegend {
+    $script:Ui.TxtMapLegend.Text = T "Por nube: azul Azure · ámbar AWS · rojo Azure China · morado Azure US Gov · gris (hueco) prevista.`nPor latencia: verde < 50 ms · lima < 100 · ámbar < 175 · rojo ≥ 175 · hueco sin medir."
+}
+
+function Update-CsLangRegiones { Update-CsRegionTexts; Update-CsRegionLatency; Update-CsRegGroups; Update-CsRegList }
+
+function Update-CsLangMapa {
+    Update-CsRegionTexts; Update-CsRegionLatency
+    Set-CsMapLegend
+    if ($script:MapSel) { Select-CsMapRegion $script:MapSel }
 }

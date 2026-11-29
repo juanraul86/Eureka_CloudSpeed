@@ -17,10 +17,10 @@ function Get-CsIpDataStatus {
     $dir = Get-CsIpFolder
     $parts = foreach ($s in $script:IpSources) {
         $f = Join-Path $dir $s.File
-        if (Test-Path $f) { '{0}: {1:dd/MM/yyyy}' -f $s.Cloud, (Get-Item $f).LastWriteTime } else { "$($s.Cloud): sin descargar" }
+        if (Test-Path $f) { '{0}: {1:dd/MM/yyyy}' -f $s.Cloud, (Get-Item $f).LastWriteTime } else { "$($s.Cloud): $(T 'sin descargar')" }
     }
-    $loaded = $(if ($script:IpData) { " · $(@($script:IpData).Count) etiquetas cargadas" } else { '' })
-    'Datos de rangos · ' + ($parts -join ' · ') + $loaded
+    $loaded = $(if ($script:IpData) { ' · ' + (TF '{0} etiquetas cargadas' (@($script:IpData).Count)) } else { '' })
+    (T 'Datos de rangos') + ' · ' + ($parts -join ' · ') + $loaded
 }
 
 function Initialize-CsPageIp {
@@ -51,7 +51,7 @@ function Update-CsIpData([switch]$Force) {
                     if (-not $url) {
                         $page = Invoke-WebRequest -Uri $s.Page -UseBasicParsing -TimeoutSec 60
                         $m = [regex]::Match($page.Content, 'https://download\.microsoft\.com/[^"''\s]+' + $s.Pattern)
-                        if (-not $m.Success) { throw 'no se encontró el enlace de descarga en la página de Microsoft' }
+                        if (-not $m.Success) { throw ([CloudSpeed.Loc]::T('no se encontró el enlace de descarga en la página de Microsoft')) }
                         $url = $m.Value
                     }
                     $tmp = Join-Path $dir ($s.File + '.tmp')
@@ -65,7 +65,7 @@ function Update-CsIpData([switch]$Force) {
             param($res, $err)
             if ($script:Ui.BtnIpUpdate) { $script:Ui.BtnIpUpdate.IsEnabled = $true }
             $e = @($res | Where-Object { $_ }) + @($err | Where-Object { $_ })
-            if ($e.Count) { Show-CsMessage ("Algunos rangos no se pudieron descargar:`n" + ($e -join "`n")) 'Warning' }
+            if ($e.Count) { Show-CsMessage (TF "Algunos rangos no se pudieron descargar:`n{0}" ($e -join "`n")) 'Warning' }
             $script:IpData = $null
             Import-CsIpData
         })
@@ -93,13 +93,13 @@ function Import-CsIpData {
             if ($script:IpData.Count -eq 0) {
                 $script:IpData = $null
                 Show-CsIpStatus
-                Show-CsMessage "No se pudieron cargar los rangos de IP:`n$err" 'Warning'
+                Show-CsMessage (TF "No se pudieron cargar los rangos de IP:`n{0}" $err) 'Warning'
                 return
             }
             Show-CsIpStatus
             if ($script:PageInit.Rangos) { Update-CsRngLists }
             if ($script:IpPending) { $script:IpPending = $false; Start-CsIpLookup }
-            Set-CsStatus "Rangos de IP cargados: $(@($script:IpData).Count) etiquetas."
+            Set-CsStatus (TF 'Rangos de IP cargados: {0} etiquetas.' (@($script:IpData).Count))
         })
 }
 
@@ -109,8 +109,8 @@ function Start-CsIpLookup {
     if (-not $q) { return }
     if (-not $script:IpData) {
         $script:IpPending = $true
-        if ($script:IpLoading) { $u.TxtIpInfo.Text = 'Cargando rangos…'; return }
-        $u.TxtIpInfo.Text = 'Descargando los rangos de IP por primera vez…'
+        if ($script:IpLoading) { $u.TxtIpInfo.Text = T 'Cargando rangos…'; return }
+        $u.TxtIpInfo.Text = T 'Descargando los rangos de IP por primera vez…'
         Update-CsIpData; return
     }
     $clouds = @()
@@ -120,7 +120,7 @@ function Start-CsIpLookup {
     if ($u.ChkIpAws.IsChecked) { $clouds += 'AWS' }
     $entries = [CloudSpeed.IpRangeEntry[]]@($script:IpData | Where-Object { $clouds -contains $_.Cloud })
     $u.BtnIpLookup.IsEnabled = $false
-    $u.TxtIpInfo.Text = 'Buscando…'
+    $u.TxtIpInfo.Text = T 'Buscando…'
     [void](Start-CsJob -Arguments @($q, $entries) -Script {
             param($q, $entries)
             $h = $q
@@ -131,7 +131,7 @@ function Start-CsIpLookup {
             $out = @()
             foreach ($a in $ips) {
                 $m = [CloudSpeed.IpRanges]::Lookup($entries, $a)
-                if ($m.Count -eq 0) { $out += [pscustomobject]@{ Ip = $a.ToString(); Cloud = '—'; Name = 'Sin coincidencias en los rangos seleccionados'; Service = ''; Region = ''; Prefix = '' } }
+                if ($m.Count -eq 0) { $out += [pscustomobject]@{ Ip = $a.ToString(); Cloud = '—'; Name = [CloudSpeed.Loc]::T('Sin coincidencias en los rangos seleccionados'); Service = ''; Region = ''; Prefix = '' } }
                 else { $out += $m }
             }
             [pscustomobject]@{ Host = $h; Ips = @($ips | ForEach-Object { $_.ToString() }); Matches = $out }
@@ -139,12 +139,12 @@ function Start-CsIpLookup {
             param($res, $err)
             $u = $script:Ui
             $u.BtnIpLookup.IsEnabled = $true
-            if ($err -or -not $res) { $u.TxtIpInfo.Text = "No se pudo resolver: $err"; $u.GridIp.ItemsSource = $null; return }
+            if ($err -or -not $res) { $u.TxtIpInfo.Text = TF 'No se pudo resolver: {0}' $err; $u.GridIp.ItemsSource = $null; return }
             $r = @($res)[0]
             $u.GridIp.ItemsSource = @($r.Matches)
             $hit = @($r.Matches | Where-Object { $_.Cloud -ne '—' })
             $best = $hit | Select-Object -First 1
-            $u.TxtIpInfo.Text = "$($r.Host) → $($r.Ips -join ', ')    " + $(if ($best) { "· $($best.Cloud) · $($best.Name)$(if ($best.Region) { ' · región ' + $best.Region }) · $($hit.Count) coincidencias" } else { '· no pertenece a los rangos publicados seleccionados' })
+            $u.TxtIpInfo.Text = "$($r.Host) → $($r.Ips -join ', ')    " + $(if ($best) { "· $($best.Cloud) · $($best.Name)$(if ($best.Region) { ' · ' + (TF 'región {0}' $best.Region) }) · $(TF '{0} coincidencias' $hit.Count)" } else { '· ' + (T 'no pertenece a los rangos publicados seleccionados') })
         })
 }
 
@@ -161,10 +161,10 @@ function Initialize-CsPageRangos {
     $u.BtnRngSave.Add_Click({
             $sel = $script:Ui.GridRng.SelectedItem
             if (-not $sel) { return }
-            $f = Save-CsFileDialog ("{0}.txt" -f ($sel.Name -replace '[^\w\.-]', '_')) 'Texto (*.txt)|*.txt'
-            if ($f) { [IO.File]::WriteAllText($f, $script:Ui.TxtRngPrefixes.Text); Set-CsStatus "Guardado: $f" }
+            $f = Save-CsFileDialog ("{0}.txt" -f ($sel.Name -replace '[^\w\.-]', '_')) ((T 'Texto') + ' (*.txt)|*.txt')
+            if ($f) { [IO.File]::WriteAllText($f, $script:Ui.TxtRngPrefixes.Text); Set-CsStatus (TF 'Guardado: {0}' $f) }
         })
-    if ($script:IpData) { Update-CsRngLists } else { $u.TxtRngInfo.Text = 'Preparando los datos de rangos…'; Update-CsIpData }
+    if ($script:IpData) { Update-CsRngLists } else { $u.TxtRngInfo.Text = T 'Preparando los datos de rangos…'; Update-CsIpData }
 }
 
 function Update-CsRngLists {
@@ -172,8 +172,8 @@ function Update-CsRngLists {
     if (-not $script:IpData) { return }
     $cloud = [string]$u.CmbRngCloud.SelectedItem.Tag
     $e = @($script:IpData | Where-Object Cloud -eq $cloud)
-    $u.CmbRngService.ItemsSource = @('Todos') + @($e | ForEach-Object Service | Where-Object { $_ } | Sort-Object -Unique)
-    $u.CmbRngRegion.ItemsSource = @('Todas', '(global, sin región)') + @($e | ForEach-Object Region | Where-Object { $_ } | Sort-Object -Unique)
+    $u.CmbRngService.ItemsSource = @(T 'Todos') + @($e | ForEach-Object Service | Where-Object { $_ } | Sort-Object -Unique)
+    $u.CmbRngRegion.ItemsSource = @((T 'Todas'), (T '(global, sin región)')) + @($e | ForEach-Object Region | Where-Object { $_ } | Sort-Object -Unique)
     $u.CmbRngService.SelectedIndex = 0; $u.CmbRngRegion.SelectedIndex = 0
     Update-CsRngGrid
 }
@@ -182,22 +182,34 @@ function Update-CsRngGrid {
     $u = $script:Ui
     if (-not $script:IpData) { return }
     $cloud = [string]$u.CmbRngCloud.SelectedItem.Tag
-    $svc = [string]$u.CmbRngService.SelectedItem; $reg = [string]$u.CmbRngRegion.SelectedItem
+    $svc = $(if ($u.CmbRngService.SelectedIndex -gt 0) { [string]$u.CmbRngService.SelectedItem }); $regIdx = $u.CmbRngRegion.SelectedIndex; $reg = [string]$u.CmbRngRegion.SelectedItem
     $q = $u.TxtRngSearch.Text.Trim()
     $rows = @($script:IpData | Where-Object {
-            $_.Cloud -eq $cloud -and ($svc -eq 'Todos' -or -not $svc -or $_.Service -eq $svc) -and
-            ($reg -eq 'Todas' -or -not $reg -or ($reg -eq '(global, sin región)' -and -not $_.Region) -or $_.Region -eq $reg) -and
+            $_.Cloud -eq $cloud -and (-not $svc -or $_.Service -eq $svc) -and
+            ($regIdx -le 0 -or ($regIdx -eq 1 -and -not $_.Region) -or $_.Region -eq $reg) -and
             (-not $q -or $_.Name -like "*$q*")
         })
     $u.GridRng.ItemsSource = $rows
-    $u.TxtRngInfo.Text = "$($rows.Count) etiquetas · " + (Get-CsIpDataStatus)
+    $u.TxtRngInfo.Text = (TF '{0} etiquetas' $rows.Count) + ' · ' + (Get-CsIpDataStatus)
 }
 
 function Update-CsRngPrefixes {
     $u = $script:Ui
     $sel = $u.GridRng.SelectedItem
-    if (-not $sel) { $u.TxtRngPrefixes.Text = ''; $u.TxtRngSel.Text = 'Prefijos'; return }
+    if (-not $sel) { $u.TxtRngPrefixes.Text = ''; $u.TxtRngSel.Text = T 'Prefijos'; return }
     $txt = $sel.Text([bool]$u.ChkRngV4.IsChecked, [bool]$u.ChkRngV6.IsChecked)
     $u.TxtRngPrefixes.Text = $txt
-    $u.TxtRngSel.Text = "$($sel.Name) · $(@($txt -split "`n" | Where-Object { $_ }).Count) prefijos"
+    $u.TxtRngSel.Text = "$($sel.Name) · $(TF '{0} prefijos' (@($txt -split "`n" | Where-Object { $_ }).Count))"
+}
+
+function Update-CsLangIp { Show-CsIpStatus }
+
+function Update-CsLangRangos {
+    if (-not $script:IpData) { return }
+    $u = $script:Ui
+    $sel = $u.GridRng.SelectedItem; $s = $u.CmbRngService.SelectedIndex; $r = $u.CmbRngRegion.SelectedIndex
+    Update-CsRngLists
+    $u.CmbRngService.SelectedIndex = [math]::Max(0, $s); $u.CmbRngRegion.SelectedIndex = [math]::Max(0, $r)
+    $u.GridRng.SelectedItem = $sel
+    Update-CsRngPrefixes
 }

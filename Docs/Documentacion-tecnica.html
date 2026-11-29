@@ -19,7 +19,7 @@
 <body>
 <header>
   <h1>Documentación técnica</h1>
-  <p>Eureka_CloudSpeed 1.3.0 · arquitectura, componentes, datos, seguridad, compilación y mantenimiento</p>
+  <p>Eureka_CloudSpeed 1.4.0 · arquitectura, componentes, datos, seguridad, compilación y mantenimiento</p>
   <nav><a href="https://juanraul86.github.io/Eureka_CloudSpeed/">Web del proyecto</a><a href="index.html">Inicio</a><a href="Manual-de-usuario.html">Manual de uso</a><a href="Bitacora-de-versiones.html">Bitácora de versiones</a><a href="Revision-seguridad-y-confidencialidad.html">Revisión de seguridad</a></nav>
 </header>
 <main>
@@ -81,6 +81,7 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <tr><td><code>Engine\</code></td><td>Motor en C# (ver apartado 3).</td></tr>
     <tr><td><code>Modules\</code></td><td><code>Core.psm1</code> y <code>Export.psm1</code>.</td></tr>
     <tr><td><code>UI\</code>, <code>UI\Pages\</code></td><td>Ventana, tema, armazón y secciones.</td></tr>
+    <tr><td><code>Lang\*.tsv</code></td><td>Traducciones: una fila por texto y una columna por idioma.</td></tr>
     <tr><td><code>PowerBI\</code></td><td>Consultas de Power Query, medidas DAX y guía.</td></tr>
     <tr><td><code>Herramientas\</code></td><td>Scripts de Azure y AWS, firma SigV4, política IAM mínima y prueba automática.</td></tr>
     <tr><td><code>Build\</code></td><td>Lanzador, manifiesto de Windows, compilación y firma de pruebas.</td></tr>
@@ -97,6 +98,7 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <tr><td><code>Speed.cs</code></td><td><code>SpeedEndpoint</code>, <code>SpeedTest</code>, <code>SpeedResult</code></td><td>Test de velocidad: latencia/jitter, descarga y subida con 1 o 4 conexiones, curva de Mbps, latencia con carga, subida de archivo, borrado de blobs de prueba.</td></tr>
     <tr><td><code>Status.cs</code></td><td><code>StatusRow</code>, <code>ProbeTarget</code>, <code>StatusProbe</code></td><td>Comprobaciones DNS + TCP + HTTPS en paralelo para la sección de estado.</td></tr>
     <tr><td><code>Net.cs</code></td><td><code>IpPrefix</code>, <code>IpRangeEntry</code>, <code>IpRanges</code></td><td>Carga de Service Tags de Azure y de <code>ip-ranges.json</code> de AWS; búsqueda de IPv4/IPv6 por prefijo.</td></tr>
+    <tr><td><code>Loc.cs</code></td><td><code>Loc</code></td><td>Tabla del idioma activo, traducción (<code>T</code>) y textos con huecos y formato numérico del idioma (<code>F</code>). Estática: la usan también los gráficos y las tareas en segundo plano.</td></tr>
     <tr><td><code>Charts.cs</code>, <code>ChartsExtra.cs</code></td><td><code>Charts</code>, <code>ChartTheme</code>, <code>MapPoint</code></td><td>Gráficos WPF dibujados a mano: ranking, evolución, Azure vs AWS, mapa, curva de velocidad y barras.</td></tr>
     <tr><td><code>Xlsx.cs</code></td><td><code>XWorkbook</code>, <code>XSheet</code>, <code>XTable</code>, <code>XChart</code></td><td>Escritor de .xlsx (Office Open XML) sin dependencias: tablas, escalas de color y gráficos nativos.</td></tr>
     <tr><td><code>Reports.cs</code></td><td><code>Store</code>, <code>ExcelReport</code>, <code>PowerBiBook</code></td><td>Histórico CSV, informe de Excel de la sesión y libro de Power BI en estrella.</td></tr>
@@ -117,9 +119,19 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <tr><td>Precios VM / IA (<code>PreciosVm</code>, <code>PreciosIa</code>)</td><td><code>Precios.ps1</code></td><td>Consultas en segundo plano; caché diaria en <code>Datos\cache</code>.</td></tr>
     <tr><td>Regiones, Mapa, Nubes</td><td><code>Info.ps1</code></td><td>Directorio de regiones común a las tres secciones.</td></tr>
     <tr><td>Búsqueda de IP, Rangos (<code>Ip</code>, <code>Rangos</code>)</td><td><code>Red.ps1</code></td><td>Descarga al pulsar; carga en segundo plano.</td></tr>
+    <tr><td>Instalación de Power BI</td><td><code>PowerBI.ps1</code></td><td><code>Test-CsPowerBI</code> (Store, archivos y registro), estimación de tamaño y duración, y <code>winget install</code> en segundo plano: <code>9NTXR16HNW1T</code> (Microsoft Store) y, si falla, <code>Microsoft.PowerBI</code>. Identificadores fijos, ruta fija de <code>winget.exe</code> y confirmación previa obligatoria.</td></tr>
     <tr><td>Ayuda (<code>Ayuda</code>)</td><td><code>Ayuda.ps1</code></td><td>Preguntas frecuentes, plazo de conservación y borrado del histórico.</td></tr>
   </table>
-  <p>Tema claro/oscuro: <code>Set-CsTheme</code> sustituye los pinceles de <code>Application.Resources</code>; los estilos usan <code>DynamicResource</code>. Capturas automáticas para documentación: variable <code>CS_CAPTURE=&lt;carpeta&gt;</code> (recorre todas las secciones en claro y oscuro).</p>
+  <p>Tema claro/oscuro: <code>Set-CsTheme</code> sustituye los pinceles de <code>Application.Resources</code>; los estilos usan <code>DynamicResource</code>. Capturas automáticas para documentación: variable <code>CS_CAPTURE=&lt;carpeta&gt;</code> (recorre todas las secciones en claro y oscuro); <code>CS_LANG=&lt;código&gt;</code> elige el idioma y <code>CS_DEMO=1</code> oculta la ruta de datos al grabar.</p>
+  <h3>Idiomas</h3>
+  <ul>
+    <li><code>UI\I18n.ps1</code> define los 8 idiomas (<code>es</code>, <code>en</code>, <code>eu</code>, <code>ca</code>, <code>ca-valencia</code>, <code>gl</code>, <code>fr</code>, <code>pt</code>) y lee todos los <code>Lang\*.tsv</code>. Columnas separadas por <code>|</code>: <code>es|en|fr|pt|eu|ca|ca-valencia|gl</code>; <code>\n</code> es un salto de línea. La clave es el texto en español.</li>
+    <li>Si falta una traducción se muestra el español; en valenciano, antes, el catalán (la columna solo se rellena cuando cambia).</li>
+    <li><b>Textos fijos</b>: <code>Import-CsXaml</code> registra los textos de cada página (<code>Register-CsI18nTree</code>) y <code>Update-CsI18nTree</code> los traduce, salvo los que el programa ya ha cambiado.</li>
+    <li><b>Textos dinámicos</b>: <code>T 'texto'</code> y <code>TF 'texto {0}' valor</code>; en C# y en tareas en segundo plano, <code>CloudSpeed.Loc</code>. <code>Set-CsStatus</code> y <code>Show-CsMessage</code> traducen solos.</li>
+    <li><b>Cambio en caliente</b>: <code>Set-CsLanguage</code> actualiza todo y llama a <code>Update-CsLang&lt;Tag&gt;</code> en cada sección ya abierta.</li>
+    <li><b>Datos</b>: los valores internos, el histórico y las exportaciones quedan en español. Para mostrarlos hay propiedades aparte (<code>StateText</code>, <code>DetailText</code>, <code>ModeText</code>, <code>Place</code>, <code>KindText</code>…).</li>
+  </ul>
 </section>
 
 <section id="medicion">
@@ -145,6 +157,7 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <tr><td>Comprobación desde la red</td><td>20 servicios de <code>status-sources.json</code> (incluye <code>wikipedia.org</code> como control)</td><td>Igual que la anterior</td></tr>
     <tr><td>Tu conexión</td><td><code>ipinfo.io</code></td><td>Solo al pulsar Ver mi conexión</td></tr>
     <tr><td>Datos de referencia</td><td>azure-speed-test (blrchen, MIT), Natural Earth (dominio público) vía world-atlas (ISC)</td><td>Incluidos en <code>Catalog\</code>; sin conexión</td></tr>
+    <tr><td>Instalación de Power BI Desktop</td><td><code>winget</code>, Microsoft Store y <code>download.microsoft.com</code></td><td>Solo al exportar a Power BI sin tenerlo instalado; la instalación, solo si se acepta</td></tr>
   </table>
 </section>
 
@@ -158,7 +171,7 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <tr><td><code>Datos\Velocidad.csv</code></td><td>CSV punto y coma</td><td>Fecha, Región, Modo, Equipo, Latencia, Jitter, Descarga/Subida Mbps y MiB, latencia con carga</td></tr>
     <tr><td><code>Datos\Estado.csv</code></td><td>CSV punto y coma</td><td>Fecha, Fuente, Proveedor, Servicio, Nivel, Estado, Detalle, DNS/Conexión/HTTPS ms, Código, Equipo</td></tr>
     <tr><td><code>Datos\cache\</code></td><td>JSON</td><td>Precios del día y rangos de IP descargados</td></tr>
-    <tr><td><code>Config\preferencias.json</code></td><td>JSON</td><td>Tema, muestras, TLS, modo continuo, intervalo, etiqueta, filtros, histórico, seudónimo, plazo de conservación</td></tr>
+    <tr><td><code>Config\preferencias.json</code></td><td>JSON</td><td>Tema, idioma, muestras, TLS, modo continuo, intervalo, etiqueta, filtros, histórico, seudónimo, plazo de conservación</td></tr>
     <tr><td><code>Config\velocidad.json</code> (+ <code>.bak</code>)</td><td>JSON, URL cifradas <code>dpapi:</code></td><td>cloud, code, name, downloadUrl, uploadUrl (una o varias líneas), uploadKind, createdBy, bucket/account, expires</td></tr>
   </table>
   <p>Conservación: al arrancar se borran del histórico las filas con más antigüedad que el plazo elegido (12 meses por defecto, <code>Invoke-CsRetention</code>). <code>Remove-CsHistory</code> borra todo el histórico y las cachés.</p>
@@ -225,8 +238,9 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <li><b>Nueva región</b>: añadirla a <code>Catalog\regions.json</code> (sin <code>host</code> usa el patrón de la nube; <code>host</code> vacío = sin endpoint).</li>
     <li><b>Nueva fuente de estado</b>: añadirla a <code>status-sources.json</code> con un <code>type</code> existente (<code>mspost</code>, <code>mslist</code>, <code>rss</code>, <code>devops</code>, <code>aws</code>, <code>google</code>, <code>statuspage</code>) o crear uno nuevo en <code>Estado.ps1</code>.</li>
     <li><b>Nueva sección</b>: <code>UI\Pages\X.xaml</code> + funciones <code>Initialize-CsPageX</code>… en un script de <code>UI\Pages</code> y una entrada <code>RadioButton</code> con <code>Tag="X"</code> en <code>MainWindow.xaml</code>.</li>
+    <li><b>Nuevo texto</b>: usar <code>T</code>/<code>TF</code> y añadir la fila a <code>Lang\*.tsv</code>; las pruebas fallan si falta. <b>Nuevo idioma</b>: una columna más en los <code>.tsv</code> y una línea en <code>$script:Languages</code> (y el número de columnas en <code>Tests\Run-Tests.ps1</code>).</li>
     <li><b>Versión</b>: <code>$script:Version</code> en <code>Modules\Core.psm1</code> y <code>AssemblyVersion</code> en <code>Build\Launcher.cs</code>; registrar los cambios en la <a href="Bitacora-de-versiones.html">bitácora</a>.</li>
-    <li><b>Pruebas</b>: comprobar la sintaxis con el analizador de PowerShell, cargar cada XAML con los recursos del tema y ejecutar las capturas (<code>CS_CAPTURE</code>). Las pruebas en la nube se hacen con <code>Probar-Velocidad.ps1</code>, que borra siempre lo creado.</li>
+    <li><b>Pruebas</b>: <code>Tests\Run-Tests.ps1</code> (14 pruebas: sintaxis, XAML, motor, firma, CSV, Excel, diagnóstico, idiomas y seguridad) y las capturas (<code>CS_CAPTURE</code>). Las pruebas en la nube se hacen con <code>Probar-Velocidad.ps1</code>, que borra siempre lo creado.</li>
   </ul>
 </section>
 
@@ -237,7 +251,7 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <li>Las URL prefirmadas de S3 caducan como máximo a los 7 días, y antes si las credenciales son temporales (<code>aws login</code>: unos 15 minutos).</li>
     <li>Microsoft 365 empresarial solo publica públicamente las incidencias que impiden ver el estado en el centro de administración; el detalle por inquilino requiere Microsoft Graph con permisos de administrador.</li>
     <li>La lista de precios de EC2 y los endpoints de medición son públicos pero no tienen garantía de estabilidad.</li>
-    <li>Interfaz solo en español.</li>
+    <li>Los informes exportados, el histórico, el modo consola y las guías están solo en español. Los textos de los proveedores se muestran en su idioma original.</li>
   </ul>
 </section>
 

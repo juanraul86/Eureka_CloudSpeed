@@ -1,7 +1,7 @@
 ﻿# Core.psm1 - Rutas, catálogo de regiones, preferencias y carga del motor en C#.
 
 $script:Root = Split-Path $PSScriptRoot -Parent
-$script:Version = '1.3.0'
+$script:Version = '1.4.0'
 
 function Get-CsRoot { $script:Root }
 function Get-CsVersion { $script:Version }
@@ -74,7 +74,7 @@ function Get-CsCatalog {
 
 function Get-CsPrefs {
     $p = Join-Path (Get-CsFolder Config) 'preferencias.json'
-    $def = [ordered]@{ Theme = 'System'; Samples = 5; Tls = $false; Continuous = $false; Interval = 60; Label = ''; Clouds = @('Azure', 'AWS'); Geos = @(); SaveHistory = $true; Anonymize = $false; RetentionMonths = 12 }
+    $def = [ordered]@{ Theme = 'System'; Language = ''; Samples = 5; Tls = $false; Continuous = $false; Interval = 60; Label = ''; Clouds = @('Azure', 'AWS'); Geos = @(); SaveHistory = $true; Anonymize = $false; RetentionMonths = 12 }
     if (Test-Path $p) {
         try {
             $j = Get-Content $p -Raw -Encoding UTF8 | ConvertFrom-Json

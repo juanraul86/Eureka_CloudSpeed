@@ -5,10 +5,10 @@ $script:StatusOfficialJob = {
     param($Sources)
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
     $now = Get-Date
-    function New-Row($s, [int]$lvl, [string]$state, [string]$detail, [string]$updated, [string]$service) {
+    function New-Row($s, [int]$lvl, [string]$state, $detail, [string]$updated, [string]$service) {
         $r = New-Object CloudSpeed.StatusRow
         $r.Source = 'Oficial'; $r.Provider = $s.provider; $r.Service = $(if ($service) { $service } else { $s.service })
-        $r.Level = $lvl; $r.State = $state; $r.Detail = $detail; $r.Updated = $updated; $r.Page = $s.page; $r.Time = $now
+        $r.Level = $lvl; $r.State = $state; if ($detail -is [array]) { $r.SetDetail($detail[0], [object[]]@($detail[1..($detail.Count - 1)] | ForEach-Object { if ($null -ne $_) { $_.PSObject.BaseObject } })) } else { $r.Detail = [string]$detail }; $r.Updated = $updated; $r.Page = $s.page; $r.Time = $now
         $r
     }
     function Get-Plain([string]$h) {
@@ -40,7 +40,7 @@ $script:StatusOfficialJob = {
                 'mslist' {
                     $j = $resp.Content | ConvertFrom-Json; $items = @($j)   # PS 5.1: la lista JSON llega como un solo objeto
                     $bad = @($items | Where-Object { (Get-MsLevel ([string]$_.Status)) -gt 0 })
-                    if ($bad.Count -eq 0) { New-Row $s 0 'Operativo' ("{0} productos operativos." -f $items.Count) $(if ($items) { ([datetime]$items[0].LastUpdatedTime).ToLocalTime().ToString('dd/MM HH:mm') }) '' }
+                    if ($bad.Count -eq 0) { New-Row $s 0 'Operativo' @('{0} productos operativos.', $items.Count) $(if ($items) { ([datetime]$items[0].LastUpdatedTime).ToLocalTime().ToString('dd/MM HH:mm') }) '' }
                     foreach ($b in $bad) { $l = Get-MsLevel ([string]$b.Status); New-Row $s $l ([CloudSpeed.StatusRow]::LevelName($l)) ((@((Get-Plain $b.Title), (Get-Plain $b.Message)) | Where-Object { $_ }) -join ' · ') ([datetime]$b.LastUpdatedTime).ToLocalTime().ToString('dd/MM HH:mm') "$($s.service): $($b.ServiceDisplayName)" }
                 }
                 'rss' {
@@ -68,7 +68,7 @@ $script:StatusOfficialJob = {
                     foreach ($e in $ev) {
                         $l = [math]::Min(3, [int]$e.status)
                         $when = $(try { [DateTimeOffset]::FromUnixTimeSeconds([long]$e.date).LocalDateTime.ToString('dd/MM HH:mm') } catch { '' })
-                        New-Row $s $l ([CloudSpeed.StatusRow]::LevelName($l)) ("{0} · región {1}" -f (Get-Plain $e.summary), $e.region_name) $when "AWS: $($e.service_name) ($($e.region_name))"
+                        New-Row $s $l ([CloudSpeed.StatusRow]::LevelName($l)) @('{0} · región {1}', (Get-Plain $e.summary), [string]$e.region_name) $when "AWS: $($e.service_name) ($($e.region_name))"
                     }
                 }
                 'google' {
@@ -90,7 +90,7 @@ $script:StatusOfficialJob = {
             }
         }
         catch {
-            New-Row $s -1 'Sin datos' ("La página de estado no responde: " + $_.Exception.Message) (Get-Date).ToString('dd/MM HH:mm') ''
+            New-Row $s -1 'Sin datos' @('La página de estado no responde: {0}', $_.Exception.Message) (Get-Date).ToString('dd/MM HH:mm') ''
         }
     }
 }
@@ -127,7 +127,7 @@ function Set-CsStatusNext {
     $u = $script:Ui
     if ($u.ChkStAuto.IsChecked) {
         $script:St.Next = (Get-Date).AddSeconds([int]$u.CmbStEvery.SelectedItem.Tag)
-        $u.TxtStNext.Text = 'Próxima comprobación: {0:HH:mm:ss} (también fuera de esta sección)' -f $script:St.Next
+        $u.TxtStNext.Text = TF 'Próxima comprobación: {0:HH:mm:ss} (también fuera de esta sección)' $script:St.Next
     }
     else { $script:St.Next = $null; $u.TxtStNext.Text = '' }
 }
@@ -137,7 +137,7 @@ function Start-CsStatusCheck {
     if ($s.Pending -gt 0) { return }
     $u = $script:Ui
     $u.BtnStRefresh.IsEnabled = $false
-    $u.TxtStBannerSub.Text = 'Comprobando…'
+    $u.TxtStBannerSub.Text = T 'Comprobando…'
     $s.Pending = 2
     $s.NewOfficial = $null; $s.NewProbes = $null
     [void](Start-CsJob -Script $script:StatusOfficialJob -Arguments @(, $s.Sources) -OnDone {
@@ -176,7 +176,7 @@ function Update-CsStatusBanner {
     $failed = @($realProbes | Where-Object { $_.Level -ge 3 })
     $msgs = @(); $worst = 0
     if ($realProbes.Count -and $failed.Count -ge [math]::Ceiling($realProbes.Count * 0.7) -and ($ref | Where-Object { $_.Level -ge 3 })) {
-        $msgs += 'Casi nada responde, tampoco el sitio de control: parece un problema de tu conexión a Internet, DNS o proxy, no de los proveedores.'
+        $msgs += T 'Casi nada responde, tampoco el sitio de control: parece un problema de tu conexión a Internet, DNS o proxy, no de los proveedores.'
         $worst = 3
     }
     else {
@@ -186,25 +186,31 @@ function Update-CsStatusBanner {
             $offLvl = ($off | Where-Object { $_.Level -ge 0 } | Measure-Object Level -Maximum).Maximum
             $offDown = [bool]($off | Where-Object { $_.Level -lt 0 })
             $prbBad = @($prb | Where-Object { $_.Level -ge 2 })
-            $names = ($prbBad | ForEach-Object Service) -join ', '
-            if ($prbBad.Count -and $offDown) { $msgs += "$p`: no responde ($names) y su página de estado tampoco. Posible caída global: consulta las cuentas oficiales en redes sociales (Azure Support, Microsoft 365 Status, AWS Support)."; $worst = 3 }
-            elseif ($prbBad.Count -and $offLvl -ge 2) { $msgs += "$p`: incidencia confirmada. El proveedor la ha publicado y también se nota desde tu red ($names)."; $worst = [math]::Max($worst, 3) }
-            elseif ($prbBad.Count) { $msgs += "$p`: $names no responde desde tu red, pero su página de estado no informa de nada. Puede ser una caída que aún no han publicado o un problema local (proxy, firewall, VPN)."; $worst = [math]::Max($worst, 2) }
-            elseif ($offLvl -ge 2) { $msgs += "$p`: publica una incidencia, pero desde tu red los servicios clave responden; puede afectar a otras regiones o servicios."; $worst = [math]::Max($worst, 2) }
-            elseif ($offDown) { $msgs += "$p`: no se pudo leer su página de estado, pero sus servicios responden desde tu red."; $worst = [math]::Max($worst, 1) }
+            $names = ($prbBad | ForEach-Object ServiceText) -join ', '
+            if ($prbBad.Count -and $offDown) { $msgs += TF '{0}: no responde ({1}) y su página de estado tampoco. Posible caída global: consulta las cuentas oficiales en redes sociales (Azure Support, Microsoft 365 Status, AWS Support).' $p $names; $worst = 3 }
+            elseif ($prbBad.Count -and $offLvl -ge 2) { $msgs += TF '{0}: incidencia confirmada. El proveedor la ha publicado y también se nota desde tu red ({1}).' $p $names; $worst = [math]::Max($worst, 3) }
+            elseif ($prbBad.Count) { $msgs += TF '{0}: {1} no responde desde tu red, pero su página de estado no informa de nada. Puede ser una caída que aún no han publicado o un problema local (proxy, firewall, VPN).' $p $names; $worst = [math]::Max($worst, 2) }
+            elseif ($offLvl -ge 2) { $msgs += TF '{0}: publica una incidencia, pero desde tu red los servicios clave responden; puede afectar a otras regiones o servicios.' $p; $worst = [math]::Max($worst, 2) }
+            elseif ($offDown) { $msgs += TF '{0}: no se pudo leer su página de estado, pero sus servicios responden desde tu red.' $p; $worst = [math]::Max($worst, 1) }
             elseif ($offLvl -eq 1) { $worst = [math]::Max($worst, 1) }
         }
     }
     $color = @{ 0 = '#22C55E'; 1 = '#3B82F6'; 2 = '#F59E0B'; 3 = '#EF4444' }[$worst]
     $u.DotStBanner.Fill = (Get-CsBrush $color)
     if ($msgs.Count -eq 0) {
-        $u.TxtStBanner.Text = 'Todo operativo: los proveedores no publican incidencias y sus servicios responden desde tu red.'
+        $u.TxtStBanner.Text = T 'Todo operativo: los proveedores no publican incidencias y sus servicios responden desde tu red.'
     }
     else { $u.TxtStBanner.Text = $msgs -join "`n" }
     $okOff = @($s.Official | Where-Object Level -eq 0).Count
     $okPrb = @($realProbes | Where-Object Level -eq 0).Count
-    $u.TxtStBannerSub.Text = "Comprobado a las {0:HH:mm:ss} · fuentes oficiales operativas: {1} de {2} · servicios que responden desde tu red: {3} de {4}" -f $s.Last, $okOff, $s.Official.Count, $okPrb, $realProbes.Count
-    if ($worst -ge 2 -and $script:G.Page -ne 'Estado') { Set-CsStatus ('⚠ Estado de servicios: ' + ($msgs | Select-Object -First 1)) }
+    $u.TxtStBannerSub.Text = TF 'Comprobado a las {0:HH:mm:ss} · fuentes oficiales operativas: {1} de {2} · servicios que responden desde tu red: {3} de {4}' $s.Last $okOff $s.Official.Count $okPrb $realProbes.Count
+    if ($worst -ge 2 -and $script:G.Page -ne 'Estado') { Set-CsStatus ('⚠ ' + (T 'Estado de servicios') + ': ' + ($msgs | Select-Object -First 1)) }
+}
+
+function Update-CsLangEstado {
+    if (-not $script:St.Last) { return }
+    $script:Ui.GridStOfficial.Items.Refresh(); $script:Ui.GridStProbe.Items.Refresh()
+    if ($script:St.Pending -le 0) { Update-CsStatusBanner }
 }
 
 function Save-CsStatusHistory {
@@ -216,7 +222,7 @@ function Save-CsStatusHistory {
         }
         $rows | Export-Csv -Path (Join-Path (Get-CsFolder Datos) 'Estado.csv') -Append -NoTypeInformation -Encoding UTF8 -Delimiter ';'
     }
-    catch { Set-CsStatus "No se pudo guardar el histórico de estado: $($_.Exception.Message)" }
+    catch { Set-CsStatus (TF 'No se pudo guardar el histórico de estado: {0}' $_.Exception.Message) }
 }
 
 # Comprobación automática: se llama en cada ciclo del temporizador, esté abierta o no la sección

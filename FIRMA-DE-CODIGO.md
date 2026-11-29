@@ -17,7 +17,7 @@ SignPath Foundation firma gratis proyectos de **código abierto**. El certificad
 ## Pasos que tienes que hacer tú
 
 1. **Activa la autenticación multifactor en GitHub** (Settings > Password and authentication), si aún no la tienes. SignPath la exige al equipo del proyecto.
-2. **Comprueba que el repositorio es público** y que tiene al menos una release publicada (la v1.3.0 se publica al subir la etiqueta).
+2. **Comprueba que el repositorio es público** y que tiene al menos una release publicada (la última es la v1.4.0; cada una se publica al subir la etiqueta).
 3. **Revisa y envía la solicitud** en <https://signpath.org/apply> (el formulario se deja rellenado; el envío lo confirmas tú). Datos del proyecto:
    - Proyecto: **Eureka_CloudSpeed**. Repositorio: `https://github.com/juanraul86/Eureka_CloudSpeed`.
    - Descripción: *Herramienta portable de código abierto para Windows que mide desde el equipo del usuario la latencia y la velocidad hacia las regiones de Microsoft Azure y AWS, vigila el estado de sus servicios y exporta los resultados a Excel y Power BI.*
@@ -36,11 +36,11 @@ SignPath Foundation firma gratis proyectos de **código abierto**. El certificad
      - `SIGNPATH_PROJECT_SLUG` = `Eureka_CloudSpeed`
      - `SIGNPATH_SIGNING_POLICY_SLUG` = `release-signing` (o el que te asignen)
      - `SIGNPATH_ARTIFACT_CONFIGURATION_SLUG` = `initial` (o el que hayas creado)
-7. **Publica una versión firmada**: crea y sube una etiqueta nueva (por ejemplo `v1.3.1`). Cada intento de firma necesita un número nuevo:
+7. **Publica una versión firmada**: crea y sube una etiqueta nueva (por ejemplo `v1.4.1`). Cada intento de firma necesita un número nuevo:
 
    ```powershell
-   git tag -a v1.3.1 -m "Eureka_CloudSpeed 1.3.1"
-   git push origin v1.3.1
+   git tag -a v1.4.1 -m "Eureka_CloudSpeed 1.4.1"
+   git push origin v1.4.1
    ```
 
    GitHub Actions ejecuta las pruebas, compila, envía la solicitud a SignPath, espera a que la apruebes en SignPath.io (recibirás un aviso) y publica en la release los ejecutables **firmados**.

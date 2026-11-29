@@ -48,6 +48,15 @@ namespace CloudSpeed
         public DateTime Time { get; set; }
         public string Region { get; set; }
         public string Mode { get; set; }
+        /// <summary>Modo en el idioma de la interfaz (Mode queda en español en el histórico).</summary>
+        public string ModeText
+        {
+            get
+            {
+                const string many = "Varias conexiones (";
+                return Mode != null && Mode.StartsWith(many, StringComparison.Ordinal) ? Loc.F("Varias conexiones ({0})", Mode.Substring(many.Length).TrimEnd(')')) : Loc.T(Mode);
+            }
+        }
         public double? LatencyMs { get; set; }
         public double? JitterMs { get; set; }
         public double? DownMbps { get; set; }
@@ -79,7 +88,7 @@ namespace CloudSpeed
 
         public void Start(SpeedEndpoint ep, bool latency, bool download, bool upload)
         {
-            if (IsRunning) throw new InvalidOperationException("Ya hay un test en curso.");
+            if (IsRunning) throw new InvalidOperationException(Loc.T("Ya hay un test en curso."));
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             if (ServicePointManager.DefaultConnectionLimit < 16) ServicePointManager.DefaultConnectionLimit = 16;
             ServicePointManager.Expect100Continue = false;
@@ -95,12 +104,12 @@ namespace CloudSpeed
                     if (latency) RunLatency(ep, tk);
                     if (download && !tk.IsCancellationRequested)
                     {
-                        if (string.IsNullOrEmpty(ep.DownloadUrl)) Log.Enqueue("Descarga omitida: la región no tiene downloadUrl.");
+                        if (string.IsNullOrEmpty(ep.DownloadUrl)) Log.Enqueue(Loc.T("Descarga omitida: la región no tiene downloadUrl."));
                         else RunTransfer(ep, true, tk);
                     }
                     if (upload && !tk.IsCancellationRequested)
                     {
-                        if (string.IsNullOrEmpty(ep.UploadUrl)) Log.Enqueue("Subida omitida: la región no tiene uploadUrl.");
+                        if (string.IsNullOrEmpty(ep.UploadUrl)) Log.Enqueue(Loc.T("Subida omitida: la región no tiene uploadUrl."));
                         else RunTransfer(ep, false, tk);
                     }
                     Cleanup(ep);
@@ -133,7 +142,7 @@ namespace CloudSpeed
         {
             Stage = "Latencia"; StageProgress = 0;
             string host = ep.Host;
-            if (host == null) { Log.Enqueue("Latencia omitida: no hay URL."); return; }
+            if (host == null) { Log.Enqueue(Loc.T("Latencia omitida: no hay URL.")); return; }
             List<double> v = new List<double>();
             IPAddress ip = Dns.GetHostAddresses(host).FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork);
             double t; string e;
@@ -145,7 +154,7 @@ namespace CloudSpeed
                 StageProgress = (i + 1) / 20.0;
                 Thread.Sleep(80);
             }
-            if (v.Count == 0) { Log.Enqueue("La región no responde en el puerto 443."); return; }
+            if (v.Count == 0) { Log.Enqueue(Loc.T("La región no responde en el puerto 443.")); return; }
             double jit = 0; for (int i = 1; i < v.Count; i++) jit += Math.Abs(v[i] - v[i - 1]);
             List<double> s = v.OrderBy(x => x).ToList();
             Result.LatencyMs = Math.Round(Stats.Percentile(s, 0.5), 1);
@@ -175,7 +184,7 @@ namespace CloudSpeed
                         catch (Exception ex)
                         {
                             if (tk.IsCancellationRequested) break;
-                            Log.Enqueue(name + ": " + Short(ex));
+                            Log.Enqueue(Loc.T(name) + ": " + Short(ex));
                             Thread.Sleep(300);
                             if (sw.Elapsed.TotalSeconds > 3 && Interlocked.Read(ref bytes) == 0) { stage.Cancel(); break; }
                         }
@@ -286,7 +295,7 @@ namespace CloudSpeed
                 }
                 catch { }
             });
-            if (list.Count > 0 && ok < list.Count) Log.Enqueue(string.Format("Limpieza: {0} de {1} blobs de prueba borrados (el resto los borra la regla de ciclo de vida).", ok, list.Count));
+            if (list.Count > 0 && ok < list.Count) Log.Enqueue(Loc.F("Limpieza: {0} de {1} blobs de prueba borrados (el resto los borra la regla de ciclo de vida).", ok, list.Count));
         }
 
         static string Short(Exception ex)
@@ -309,7 +318,7 @@ namespace CloudSpeed
                 url = (q < 0 ? url.TrimEnd('/') + "/" + blob : url.Substring(0, q).TrimEnd('/') + "/" + blob + url.Substring(q));
             }
             FileInfo fi = new FileInfo(path);
-            if (fi.Length > 5000L * 1024 * 1024) throw new InvalidOperationException("El archivo supera 5000 MiB.");
+            if (fi.Length > 5000L * 1024 * 1024) throw new InvalidOperationException(Loc.T("El archivo supera 5000 MiB."));
             HttpWebRequest rq = (HttpWebRequest)WebRequest.Create(url);
             rq.Method = "PUT"; rq.Timeout = 600000; rq.ReadWriteTimeout = 600000;
             rq.AllowWriteStreamBuffering = false; rq.ContentLength = fi.Length;

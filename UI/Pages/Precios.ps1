@@ -110,7 +110,7 @@ function Update-CsVmRegions {
     $u.CmbVmRegion.SelectedItem = $items | Where-Object Tag -eq $pref | Select-Object -First 1
     if ($null -eq $u.CmbVmRegion.SelectedItem) { $u.CmbVmRegion.SelectedIndex = 0 }
     $m = New-Object System.Collections.ArrayList
-    foreach ($x in $script:VmModels[$(if ($aws) { 'AWS' } else { 'Azure' })]) { [void]$m.Add((New-CsItem $x[0] $x[1])) }
+    foreach ($x in $script:VmModels[$(if ($aws) { 'AWS' } else { 'Azure' })]) { [void]$m.Add((New-CsItem (T $x[0]) $x[1])) }
     $u.CmbVmModel.ItemsSource = $m; $u.CmbVmModel.SelectedIndex = 0
     $u.ChkVmGpu.IsEnabled = -not $aws
 }
@@ -123,15 +123,15 @@ function Start-CsVmLoad {
     $model = [string]$u.CmbVmModel.SelectedItem.Tag
     $cloud = $(if ($aws) { 'AWS' } else { 'Azure' })
     $cache = Join-Path (Get-CsCacheFolder) ('vm-{0}-{1}-{2}-{3}-{4:yyyyMMdd}.json' -f $cloud, $region, $os, $model, (Get-Date))
-    $script:Vm.Context = @{ Cloud = $cloud; Region = $region; Os = $os; Model = $model; Label = $u.CmbVmRegion.SelectedItem.Content; ModelLabel = $u.CmbVmModel.SelectedItem.Content }
+    $script:Vm.Context = @{ Cloud = $cloud; Region = $region; Os = $os; Model = $model; Label = $u.CmbVmRegion.SelectedItem.Content; ModelLabel = $script:VmModels[$cloud][$u.CmbVmModel.SelectedIndex][0] }
     if (Test-Path $cache) {
         $data = Get-Content $cache -Raw -Encoding UTF8 | ConvertFrom-Json
         Set-CsVmData $data
-        Set-CsStatus "Precios de $($script:Vm.Context.Label) (caché de hoy)."
+        Set-CsStatus (TF 'Precios de {0} (caché de hoy).' $script:Vm.Context.Label)
         return
     }
     $u.BtnVmLoad.IsEnabled = $false
-    $u.TxtVmInfo.Text = 'Consultando precios… (Azure pagina de 1000 en 1000: puede tardar unos segundos)'
+    $u.TxtVmInfo.Text = T 'Consultando precios… (Azure pagina de 1000 en 1000: puede tardar unos segundos)'
     $job = $(if ($aws) { $script:AwsPriceJob } else { $script:AzurePriceJob })
     $jobArgs = $(if ($aws) { @(, [string[]]@($script:AwsLoc.$region), $os, '') } else {
             @("serviceName eq 'Virtual Machines' and armRegionName eq '$region' and priceType eq '$(if ($model -like 'ri*') { 'Reservation' } else { 'Consumption' })'", $os, $model) })
@@ -139,11 +139,11 @@ function Start-CsVmLoad {
     [void](Start-CsJob -Script $job -Arguments $jobArgs -Status 'Consultando precios de máquinas virtuales…' -OnDone {
             param($res, $err)
             $script:Ui.BtnVmLoad.IsEnabled = $true
-            if ($err -and -not $res) { $script:Ui.TxtVmInfo.Text = "No se pudieron consultar los precios: $err"; return }
+            if ($err -and -not $res) { $script:Ui.TxtVmInfo.Text = TF 'No se pudieron consultar los precios: {0}' $err; return }
             $data = @($res)
             try { $data | ConvertTo-Json -Depth 3 -Compress | Set-Content $script:Vm.Cache -Encoding UTF8 } catch { }
             Set-CsVmData $data
-            Set-CsStatus "Precios cargados: $($data.Count) tamaños."
+            Set-CsStatus (TF 'Precios cargados: {0} tamaños.' $data.Count)
         })
 }
 
@@ -192,7 +192,7 @@ function Update-CsVmFilter {
     $script:Vm.Shown = @($shown)
     $u.GridVm.ItemsSource = $script:Vm.Shown
     $ctx = $script:Vm.Context
-    $u.TxtVmInfo.Text = "{0} de {1} tamaños · {2} · {3} · {4} · USD {5} · solo cómputo (sin discos ni licencias adicionales)" -f $script:Vm.Shown.Count, $script:Vm.All.Count, $ctx.Label, $ctx.Os, $ctx.ModelLabel, $(if ($mult -eq 1) { 'por hora' } else { 'al mes (730 h)' })
+    $u.TxtVmInfo.Text = TF '{0} de {1} tamaños · {2} · {3} · {4} · USD {5} · solo cómputo (sin discos ni licencias adicionales)' $script:Vm.Shown.Count $script:Vm.All.Count $ctx.Label $ctx.Os (T $ctx.ModelLabel) $(if ($mult -eq 1) { T 'por hora' } else { T 'al mes (730 h)' })
 }
 
 function Start-CsVmCompare {
@@ -201,7 +201,7 @@ function Start-CsVmCompare {
     if (-not $sel) { return }
     $ctx = $script:Vm.Context
     $u.BtnVmCompare.IsEnabled = $false
-    $u.TxtVmCmp.Text = "Consultando $($sel.Sku) en todas las regiones…"
+    $u.TxtVmCmp.Text = TF 'Consultando {0} en todas las regiones…' $sel.Sku
     $script:Vm.CmpSku = $sel.Sku
     if ($ctx.Cloud -eq 'Azure') {
         $type = $(if ($ctx.Model -like 'ri*') { 'Reservation' } else { 'Consumption' })
@@ -212,14 +212,14 @@ function Start-CsVmCompare {
         $locs = [string[]]@($script:Cat.Regions | Where-Object Cloud -eq 'AWS' | ForEach-Object { $script:AwsLoc.($_.Code) } | Where-Object { $_ })
         $jobArgs = @(, $locs) + @($ctx.Os, $sel.FullSku)
         $job = $script:AwsPriceJob
-        $u.TxtVmCmp.Text += ' (AWS: una consulta por región, unos segundos)'
+        $u.TxtVmCmp.Text += ' ' + (T '(AWS: una consulta por región, unos segundos)')
     }
-    [void](Start-CsJob -Script $job -Arguments $jobArgs -Status "Comparando $($sel.Sku) entre regiones…" -OnDone {
+    [void](Start-CsJob -Script $job -Arguments $jobArgs -Status (TF 'Comparando {0} entre regiones…' $sel.Sku) -OnDone {
             param($res, $err)
             $u = $script:Ui
             $u.BtnVmCompare.IsEnabled = $true
             $data = @($res)
-            if ($data.Count -eq 0) { $u.TxtVmCmp.Text = "Sin precios para $($script:Vm.CmpSku). $err"; return }
+            if ($data.Count -eq 0) { $u.TxtVmCmp.Text = TF 'Sin precios para {0}. {1}' $script:Vm.CmpSku $err; return }
             $mult = $(if ($u.RbVmMonth.IsChecked) { 730 } else { 1 })
             $names = @{}
             foreach ($r in $script:AzRef) { $names[$r.code] = $r.name }
@@ -230,7 +230,7 @@ function Start-CsVmCompare {
                 [pscustomobject]@{ Region = $(if ($names[$k]) { $names[$k] } else { $k }); Shown = [math]::Round($_.Hourly * $mult, 4); Delta = $(if ($min) { $_.Hourly / $min - 1 } else { 0 }) }
             } | Sort-Object Shown
             $u.GridVmCmp.ItemsSource = @($rows)
-            $u.TxtVmCmp.Text = "{0} en {1} regiones · USD {2}" -f $script:Vm.CmpSku, @($rows).Count, $(if ($mult -eq 1) { 'por hora' } else { 'al mes' })
+            $u.TxtVmCmp.Text = TF '{0} en {1} regiones · USD {2}' $script:Vm.CmpSku (@($rows).Count) $(if ($mult -eq 1) { T 'por hora' } else { T 'al mes' })
             Set-CsStatus $u.TxtVmCmp.Text
         })
 }
@@ -238,7 +238,7 @@ function Start-CsVmCompare {
 function Export-CsVmExcel {
     if (-not $script:Vm.Shown) { Show-CsMessage 'Consulta primero los precios.' 'Warning'; return }
     $ctx = $script:Vm.Context
-    $f = Save-CsFileDialog ('Precios_VM_{0}_{1}_{2}.xlsx' -f $ctx.Cloud, $ctx.Region, $ctx.Os) 'Libro de Excel (*.xlsx)|*.xlsx'
+    $f = Save-CsFileDialog ('Precios_VM_{0}_{1}_{2}.xlsx' -f $ctx.Cloud, $ctx.Region, $ctx.Os) ((T 'Libro de Excel') + ' (*.xlsx)|*.xlsx')
     if (-not $f) { return }
     $wb = New-Object CloudSpeed.XWorkbook
     $sh = $wb.AddSheet('Precios')
@@ -254,7 +254,7 @@ function Export-CsVmExcel {
     $sh.Tables.Add($t); $sh.FreezeRows = $h0 + 1
     $sh.ColorScales.Add(('G{0}:G{1}' -f ($h0 + 2), $sh.Rows.Count))
     $w = 22, 26, 22, 7, 13, 6, 13, 17, 18; for ($i = 0; $i -lt $w.Count; $i++) { $sh.Widths[$i] = $w[$i] }
-    try { $wb.Save($f); Set-CsStatus "Guardado: $f"; Invoke-Item $f } catch { Show-CsMessage "No se pudo guardar:`n$($_.Exception.Message)" 'Error' }
+    try { $wb.Save($f); Set-CsStatus (TF 'Guardado: {0}' $f); Invoke-Item $f } catch { Show-CsMessage (TF "No se pudo guardar:`n{0}" $_.Exception.Message) 'Error' }
 }
 
 # ------------------------------------------------------------------ modelos de IA
@@ -283,7 +283,7 @@ function Start-CsAiLoad {
     if (Test-Path $cache) { Set-CsAiData (Get-Content $cache -Raw -Encoding UTF8 | ConvertFrom-Json); Set-CsStatus 'Precios de IA (caché de hoy).'; return }
     $script:Ai.Cache = $cache
     $u.BtnAiLoad.IsEnabled = $false
-    $u.TxtAiInfo.Text = 'Consultando precios…'
+    $u.TxtAiInfo.Text = T 'Consultando precios…'
     [void](Start-CsJob -Status 'Consultando precios de modelos de IA…' -Arguments @($region) -Script {
             param($region)
             [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
@@ -296,10 +296,10 @@ function Start-CsAiLoad {
             param($res, $err)
             $script:Ui.BtnAiLoad.IsEnabled = $true
             $data = @($res)
-            if ($data.Count -eq 0) { $script:Ui.TxtAiInfo.Text = "Sin precios para esta región. $err"; return }
+            if ($data.Count -eq 0) { $script:Ui.TxtAiInfo.Text = TF 'Sin precios para esta región. {0}' $err; return }
             try { $data | ConvertTo-Json -Depth 3 -Compress | Set-Content $script:Ai.Cache -Encoding UTF8 } catch { }
             Set-CsAiData $data
-            Set-CsStatus "Precios de IA cargados: $($data.Count) medidores."
+            Set-CsStatus (TF 'Precios de IA cargados: {0} medidores.' $data.Count)
         })
 }
 
@@ -324,39 +324,59 @@ function Set-CsAiData($data) {
         $tokens = $m -match 'token' -or ($i.unitOfMeasure -in '1K', '1M', '1K Tokens', '1M Tokens' -and $kind -match 'Entrada|Salida|caché')
         $per = $null
         if ($tokens) { $per = $(if ($i.unitOfMeasure -match '1K') { [double]$i.retailPrice * 1000 } elseif ($i.unitOfMeasure -match '1M') { [double]$i.retailPrice } else { $null }) }
-        [pscustomobject]@{ Model = $i.skuName; Product = $i.productName; Deployment = $dep; Kind = $kind; PerMillion = $per; Price = [double]$i.retailPrice; Unit = $i.unitOfMeasure; Meter = $i.meterName; Tokens = $tokens }
+        [pscustomobject]@{ Model = $i.skuName; Product = $i.productName; Deployment = $dep; Kind = $kind; KindText = (T $kind); PerMillion = $per; Price = [double]$i.retailPrice; Unit = $i.unitOfMeasure; Meter = $i.meterName; Tokens = $tokens }
     }
     $script:Ai.All = @($rows | Sort-Object Product, Model, Kind)
-    $u = $script:Ui
-    $u.CmbAiProduct.ItemsSource = @('Todos') + @($script:Ai.All | ForEach-Object Product | Sort-Object -Unique)
-    $u.CmbAiProduct.SelectedIndex = 0
-    $u.CmbAiDeploy.ItemsSource = @('Todos') + @($script:Ai.All | ForEach-Object Deployment | Sort-Object -Unique)
-    $u.CmbAiDeploy.SelectedIndex = 0
+    Set-CsAiLists 0 0
     Update-CsAiFilter
+}
+
+function Set-CsAiLists([int]$Product, [int]$Deploy) {
+    $u = $script:Ui
+    $u.CmbAiProduct.ItemsSource = @(T 'Todos') + @($script:Ai.All | ForEach-Object Product | Sort-Object -Unique)
+    $u.CmbAiProduct.SelectedIndex = $Product
+    $u.CmbAiDeploy.ItemsSource = @(T 'Todos') + @($script:Ai.All | ForEach-Object Deployment | Sort-Object -Unique)
+    $u.CmbAiDeploy.SelectedIndex = $Deploy
+}
+
+function Update-CsLangPreciosIa {
+    if (-not $script:Ai.All) { return }
+    foreach ($r in $script:Ai.All) { $r.KindText = T $r.Kind }
+    Set-CsAiLists ([math]::Max(0, $script:Ui.CmbAiProduct.SelectedIndex)) ([math]::Max(0, $script:Ui.CmbAiDeploy.SelectedIndex))
+    Update-CsAiFilter
+}
+
+function Update-CsLangPreciosVm {
+    $u = $script:Ui
+    $models = $script:VmModels[$(if ($u.RbVmAws.IsChecked) { 'AWS' } else { 'Azure' })]
+    $i = $u.CmbVmModel.SelectedIndex
+    $k = 0; foreach ($it in $u.CmbVmModel.ItemsSource) { $it.Content = T $models[$k][0]; $k++ }
+    $u.CmbVmModel.SelectedIndex = -1; $u.CmbVmModel.SelectedIndex = $i
+    Update-CsVmFilter
 }
 
 function Update-CsAiFilter {
     $u = $script:Ui
     if (-not $script:Ai -or -not $script:Ai.All) { return }
     $q = @($u.TxtAiSearch.Text.Trim() -split '\s+' | Where-Object { $_ })
-    $prod = [string]$u.CmbAiProduct.SelectedItem; $dep = [string]$u.CmbAiDeploy.SelectedItem
+    $prod = $(if ($u.CmbAiProduct.SelectedIndex -gt 0) { [string]$u.CmbAiProduct.SelectedItem }); $dep = $(if ($u.CmbAiDeploy.SelectedIndex -gt 0) { [string]$u.CmbAiDeploy.SelectedItem })
     $only = [bool]$u.ChkAiTokens.IsChecked
     $shown = foreach ($r in $script:Ai.All) {
         if ($only -and -not $r.Tokens) { continue }
-        if ($prod -and $prod -ne 'Todos' -and $r.Product -ne $prod) { continue }
-        if ($dep -and $dep -ne 'Todos' -and $r.Deployment -ne $dep) { continue }
+        if ($prod -and $r.Product -ne $prod) { continue }
+        if ($dep -and $r.Deployment -ne $dep) { continue }
         $ok = $true; $text = "$($r.Model) $($r.Product) $($r.Meter)"
         foreach ($t in $q) { if ($text -notlike "*$t*") { $ok = $false; break } }
         if ($ok) { $r }
     }
     $script:Ai.Shown = @($shown)
     $u.GridAi.ItemsSource = $script:Ai.Shown
-    $u.TxtAiInfo.Text = "$($script:Ai.Shown.Count) de $($script:Ai.All.Count) medidores · $($script:Ai.Region) · USD. El nombre del medidor indica el tipo de despliegue (Global, Data Zone o Regional) y si es por lotes."
+    $u.TxtAiInfo.Text = TF '{0} de {1} medidores · {2} · USD. El nombre del medidor indica el tipo de despliegue (Global, Data Zone o Regional) y si es por lotes.' $script:Ai.Shown.Count $script:Ai.All.Count $script:Ai.Region
 }
 
 function Export-CsAiExcel {
     if (-not $script:Ai.Shown) { Show-CsMessage 'Consulta primero los precios.' 'Warning'; return }
-    $f = Save-CsFileDialog ('Precios_IA_{0:yyyyMMdd}.xlsx' -f (Get-Date)) 'Libro de Excel (*.xlsx)|*.xlsx'
+    $f = Save-CsFileDialog ('Precios_IA_{0:yyyyMMdd}.xlsx' -f (Get-Date)) ((T 'Libro de Excel') + ' (*.xlsx)|*.xlsx')
     if (-not $f) { return }
     $wb = New-Object CloudSpeed.XWorkbook
     $sh = $wb.AddSheet('Modelos de IA')
@@ -367,5 +387,5 @@ function Export-CsAiExcel {
     $t = New-Object CloudSpeed.XTable; $t.Name = 'TablaModelos'; $t.Row0 = $h0; $t.Col0 = 0; $t.Row1 = $sh.Rows.Count - 1; $t.Col1 = 7
     $sh.Tables.Add($t); $sh.FreezeRows = $h0 + 1
     $w = 34, 24, 14, 18, 16, 12, 10, 40; for ($i = 0; $i -lt $w.Count; $i++) { $sh.Widths[$i] = $w[$i] }
-    try { $wb.Save($f); Set-CsStatus "Guardado: $f"; Invoke-Item $f } catch { Show-CsMessage "No se pudo guardar:`n$($_.Exception.Message)" 'Error' }
+    try { $wb.Save($f); Set-CsStatus (TF 'Guardado: {0}' $f); Invoke-Item $f } catch { Show-CsMessage (TF "No se pudo guardar:`n{0}" $_.Exception.Message) 'Error' }
 }

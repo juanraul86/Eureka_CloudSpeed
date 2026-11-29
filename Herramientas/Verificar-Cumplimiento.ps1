@@ -60,7 +60,7 @@ if (Test-Path $cfg) {
 
 # 9. Integridad: el lanzador verifica también los JSON
 $launch = Get-Content (Join-Path $root 'Build\Launcher.cs') -Raw
-$r += Check 'S9' 'Verificación de integridad incluye .ps1, .psm1, .xaml, .cs y .json' ($launch -match '"\*\.json"') 'Build\Launcher.cs'
+$r += Check 'S9' 'Verificación de integridad incluye .ps1, .psm1, .xaml, .cs, .json y .tsv' ($launch -match '"\*\.json"' -and $launch -match '"\*\.tsv"') 'Build\Launcher.cs'
 
 # 10. Privacidad: seudónimo y conservación por defecto
 $core = Get-Content (Join-Path $root 'Modules\Core.psm1') -Raw

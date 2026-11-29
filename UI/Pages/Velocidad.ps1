@@ -20,7 +20,7 @@ function Get-CsSpeedEndpoints {
         }
         if ($rewrite) {
             $j | ConvertTo-Json -Depth 6 | Set-Content $p -Encoding UTF8
-            $notes += 'Las URL con firma se han cifrado (DPAPI) en Config\velocidad.json.'
+            $notes += T 'Las URL con firma se han cifrado (DPAPI) en Config\velocidad.json.'
         }
         foreach ($e in $j.endpoints) {
             if (-not $e.downloadUrl -and -not $e.uploadUrl) { continue }
@@ -28,19 +28,19 @@ function Get-CsSpeedEndpoints {
             $x = New-Object CloudSpeed.SpeedEndpoint
             $x.Cloud = $e.cloud; $x.Code = $e.code; $x.Name = $(if ($e.name) { $e.name } else { $e.code })
             try { $x.DownloadUrl = Unprotect-CsSecret ([string]$e.downloadUrl); $x.UploadUrl = Unprotect-CsSecret ([string]$e.uploadUrl) }
-            catch { $notes += "$($x.Name): no se pueden descifrar las URL (se cifraron con otro usuario o equipo). Vuelve a generarlas."; continue }
+            catch { $notes += TF '{0}: no se pueden descifrar las URL (se cifraron con otro usuario o equipo). Vuelve a generarlas.' $x.Name; continue }
             $x.UploadKind = $(if ($e.uploadKind) { $e.uploadKind } else { 'url' })
             if ($e.expires) {
                 $exp = [datetime]::MinValue
                 if ([datetime]::TryParse([string]$e.expires, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal, [ref]$exp)) {
-                    if ($exp -lt [datetime]::UtcNow) { $x.Name += ' (caducado)'; $notes += "$($e.name): las URL caducaron el $($exp.ToLocalTime().ToString('dd/MM/yyyy')). Renueva con el script (-Renovar)." }
-                    elseif ($exp -lt [datetime]::UtcNow.AddDays(3)) { $notes += "$($e.name): las URL caducan el $($exp.ToLocalTime().ToString('dd/MM/yyyy HH:mm'))." }
+                    if ($exp -lt [datetime]::UtcNow) { $x.Name += ' ' + (T '(caducado)'); $notes += TF '{0}: las URL caducaron el {1}. Renueva con el script (-Renovar).' $e.name ($exp.ToLocalTime().ToString('dd/MM/yyyy')) }
+                    elseif ($exp -lt [datetime]::UtcNow.AddDays(3)) { $notes += TF '{0}: las URL caducan el {1}.' $e.name ($exp.ToLocalTime().ToString('dd/MM/yyyy HH:mm')) }
                 }
             }
             $list.Add($x)
         }
     }
-    catch { $notes += "Config\velocidad.json no es válido: $($_.Exception.Message)" }
+    catch { $notes += TF 'Config\velocidad.json no es válido: {0}' $_.Exception.Message }
     if ($notes) { Set-CsStatus ($notes -join ' ') }
     , $list
 }
@@ -116,7 +116,7 @@ function Start-CsSpeedTest {
     $u.SpJit.Text = 'jitter —'; $u.SpDownSub.Text = ' '; $u.SpUpSub.Text = ' '
     $t.Start($ep, [bool]$u.ChkSpLat.IsChecked, [bool]$u.ChkSpDown.IsChecked, [bool]$u.ChkSpUp.IsChecked)
     $u.BtnSpeedStart.IsEnabled = $false; $u.BtnSpeedStop.IsEnabled = $true; $u.BtnSpeedFile.IsEnabled = $false
-    Set-CsStatus "Test de velocidad a $($ep.Label)…"
+    Set-CsStatus (TF 'Test de velocidad a {0}…' $ep.Label)
 }
 
 function Update-CsPageVelocidad {
@@ -132,16 +132,16 @@ function Update-CsPageVelocidad {
     if ($t) {
         $p = $null; while ($t.Points.TryDequeue([ref]$p)) { $s.Points.Add($p) }
         $l = $null; while ($t.Log.TryDequeue([ref]$l)) { $u.TxtSpeedLog.AppendText($l + [Environment]::NewLine); $u.TxtSpeedLog.ScrollToEnd() }
-        $es = [Globalization.CultureInfo]'es-ES'
+        $es = [CloudSpeed.Loc]::Culture
         $r = $t.Result
         if ($r) {
             if ($null -ne $r.LatencyMs) { $u.SpLat.Text = $r.LatencyMs.ToString('0.0', $es) + ' ms'; $u.SpJit.Text = 'jitter ' + $(if ($null -ne $r.JitterMs) { $r.JitterMs.ToString('0.0', $es) + ' ms' } else { '—' }) }
             if ($t.Stage -eq 'Descarga') { $u.SpDown.Text = $t.CurrentMbps.ToString('0.0', $es) + ' Mbps' }
-            elseif ($null -ne $r.DownMbps) { $u.SpDown.Text = $r.DownMbps.ToString('0.0', $es) + ' Mbps'; $u.SpDownSub.Text = '{0:0} MiB · latencia con carga {1}' -f $r.DownMiB, $(if ($null -ne $r.DownLatencyMs) { "$($r.DownLatencyMs) ms" } else { '—' }) }
+            elseif ($null -ne $r.DownMbps) { $u.SpDown.Text = $r.DownMbps.ToString('0.0', $es) + ' Mbps'; $u.SpDownSub.Text = TF '{0:0} MiB · latencia con carga {1}' $r.DownMiB $(if ($null -ne $r.DownLatencyMs) { "$($r.DownLatencyMs) ms" } else { '—' }) }
             if ($t.Stage -eq 'Subida') { $u.SpUp.Text = $t.CurrentMbps.ToString('0.0', $es) + ' Mbps' }
-            elseif ($null -ne $r.UpMbps) { $u.SpUp.Text = $r.UpMbps.ToString('0.0', $es) + ' Mbps'; $u.SpUpSub.Text = '{0:0} MiB · latencia con carga {1}' -f $r.UpMiB, $(if ($null -ne $r.UpLatencyMs) { "$($r.UpLatencyMs) ms" } else { '—' }) }
+            elseif ($null -ne $r.UpMbps) { $u.SpUp.Text = $r.UpMbps.ToString('0.0', $es) + ' Mbps'; $u.SpUpSub.Text = TF '{0:0} MiB · latencia con carga {1}' $r.UpMiB $(if ($null -ne $r.UpLatencyMs) { "$($r.UpLatencyMs) ms" } else { '—' }) }
         }
-        $u.SpStage.Text = $t.Stage
+        $u.SpStage.Text = T $t.Stage
         $u.SpProgress.Value = $t.StageProgress
         if (-not $t.IsRunning) {
             $s.Test = $null
@@ -149,7 +149,7 @@ function Update-CsPageVelocidad {
             if ($r -and ($null -ne $r.LatencyMs -or $null -ne $r.DownMbps -or $null -ne $r.UpMbps)) {
                 $s.History.Insert(0, $r)
                 Save-CsSpeedResult $r
-                Set-CsStatus ("Test de velocidad terminado: {0}" -f $r.Region)
+                Set-CsStatus (TF 'Test de velocidad terminado: {0}' $r.Region)
             }
             else { Set-CsStatus 'Test de velocidad terminado sin resultados (revisa el registro).' }
         }
@@ -185,46 +185,46 @@ function Show-CsSpeedScriptHelp([string]$Cloud = 'Azure') {
     if ($Cloud -eq 'AWS') {
         $script = Join-Path (Get-CsRoot) 'Herramientas\Crear-BucketsVelocidad.ps1'
         $cmd = "powershell -ExecutionPolicy Bypass -File `"$script`" -Regiones eu-south-2,eu-west-1"
-        $msg = @"
-El script crea en TU cuenta de AWS, con AWS CLI (aws), un bucket de S3 por región con:
-  • Block Public Access completo, cifrado SSE-S3 y política que exige TLS 1.2 o superior,
-  • un objeto de prueba de 100 MiB para la descarga,
-  • una regla que borra lo subido a las 24 horas,
-  • URL prefirmadas (GET de la descarga y PUT de la subida),
-y guarda las URL cifradas en:
-  $cfg
-
-AWS limita las URL prefirmadas a 7 días: renuévalas con -Renovar.
-Requisitos: winget install -e --id Amazon.AWSCLI  y  aws configure  (o aws sso login).
-
-Crear:    $cmd
-Renovar:  ... -Renovar        Borrar:  ... -Eliminar
-
-¿Copiar el comando al portapapeles?
-"@
+        $msg = TF (@(
+                'El script crea en TU cuenta de AWS, con AWS CLI (aws), un bucket de S3 por región con:',
+                '  • Block Public Access completo, cifrado SSE-S3 y política que exige TLS 1.2 o superior,',
+                '  • un objeto de prueba de 100 MiB para la descarga,',
+                '  • una regla que borra lo subido a las 24 horas,',
+                '  • URL prefirmadas (GET de la descarga y PUT de la subida),',
+                'y guarda las URL cifradas en:',
+                '  {0}',
+                '',
+                'AWS limita las URL prefirmadas a 7 días: renuévalas con -Renovar.',
+                'Requisitos: winget install -e --id Amazon.AWSCLI  y  aws configure  (o aws sso login).',
+                '',
+                'Crear:    {1}',
+                'Renovar:  ... -Renovar        Borrar:  ... -Eliminar',
+                '',
+                '¿Copiar el comando al portapapeles?'
+            ) -join "`n") $cfg $cmd
     }
     else {
         $script = Join-Path (Get-CsRoot) 'Herramientas\Crear-CuentasVelocidad.ps1'
         $cmd = "powershell -ExecutionPolicy Bypass -File `"$script`" -Regiones westeurope,spaincentral"
-        $msg = @"
-El script crea en TU suscripción de Azure, con Azure CLI (az), una cuenta de almacenamiento por región con:
-  • solo HTTPS, TLS 1.2 y sin acceso anónimo,
-  • un archivo de prueba de 100 MiB para la descarga,
-  • un contenedor de subida que borra los datos a las 24 horas,
-  • SAS ligadas a políticas de acceso revocables (lectura para la descarga; crear, escribir y borrar para la subida),
-y guarda las URL cifradas en:
-  $cfg
-
-Requisitos: winget install -e --id Microsoft.AzureCLI  (te pedirá iniciar sesión).
-Coste aproximado: céntimos al mes por región más el tráfico de salida (los primeros 100 GB al mes son gratis).
-
-Crear:    $cmd
-Renovar:  ... -Renovar     Revocar al momento:  ... -Revocar     Rotar claves:  ... -RotarClaves     Borrar:  ... -Eliminar
-
-¿Copiar el comando al portapapeles?
-"@
+        $msg = TF (@(
+                'El script crea en TU suscripción de Azure, con Azure CLI (az), una cuenta de almacenamiento por región con:',
+                '  • solo HTTPS, TLS 1.2 y sin acceso anónimo,',
+                '  • un archivo de prueba de 100 MiB para la descarga,',
+                '  • un contenedor de subida que borra los datos a las 24 horas,',
+                '  • SAS ligadas a políticas de acceso revocables (lectura para la descarga; crear, escribir y borrar para la subida),',
+                'y guarda las URL cifradas en:',
+                '  {0}',
+                '',
+                'Requisitos: winget install -e --id Microsoft.AzureCLI  (te pedirá iniciar sesión).',
+                'Coste aproximado: céntimos al mes por región más el tráfico de salida (los primeros 100 GB al mes son gratis).',
+                '',
+                'Crear:    {1}',
+                'Renovar:  ... -Renovar     Revocar al momento:  ... -Revocar     Rotar claves:  ... -RotarClaves     Borrar:  ... -Eliminar',
+                '',
+                '¿Copiar el comando al portapapeles?'
+            ) -join "`n") $cfg $cmd
     }
-    $r = [System.Windows.MessageBox]::Show($script:Ui.Window, $msg, "Crear endpoints de velocidad en $Cloud", 'YesNo', 'Information')
+    $r = [System.Windows.MessageBox]::Show($script:Ui.Window, $msg, (TF 'Crear endpoints de velocidad en {0}' $Cloud), 'YesNo', 'Information')
     if ($r -eq 'Yes') { Copy-CsText $cmd 'Comando' }
 }
 
@@ -232,15 +232,15 @@ function Start-CsFileUpload {
     $ep = $script:Ui.CmbSpeedRegion.SelectedItem
     if (-not $ep -or -not $ep.UploadUrl) { Show-CsMessage 'La región elegida no tiene uploadUrl configurada.' 'Warning'; return }
     $d = New-Object Microsoft.Win32.OpenFileDialog
-    $d.Title = 'Archivo de prueba (no confidencial)'
+    $d.Title = T 'Archivo de prueba (no confidencial)'
     if (-not $d.ShowDialog($script:Ui.Window)) { return }
     $file = $d.FileName
     $size = (Get-Item $file).Length
-    $ok = [System.Windows.MessageBox]::Show($script:Ui.Window, ("Se subirá '{0}' ({1:N1} MiB) a {2} y se borrará al terminar.`n`nUsa solo datos que no sean confidenciales. ¿Continuar?" -f (Split-Path $file -Leaf), ($size / 1MB), $ep.Label), 'Subir archivo', 'YesNo', 'Question')
+    $ok = [System.Windows.MessageBox]::Show($script:Ui.Window, (TF "Se subirá '{0}' ({1:N1} MiB) a {2} y se borrará al terminar.`n`nUsa solo datos que no sean confidenciales. ¿Continuar?" (Split-Path $file -Leaf) ($size / 1MB) $ep.Label), (T 'Subir archivo'), 'YesNo', 'Question')
     if ($ok -ne 'Yes') { return }
     $script:Ui.BtnSpeedFile.IsEnabled = $false
-    $script:Ui.TxtSpeedFile.Text = 'Subiendo…'
-    [void](Start-CsJob -Status "Subiendo archivo a $($ep.Label)…" -Arguments @($ep, $file) -Script {
+    $script:Ui.TxtSpeedFile.Text = T 'Subiendo…'
+    [void](Start-CsJob -Status (TF 'Subiendo archivo a {0}…' $ep.Label) -Arguments @($ep, $file) -Script {
             param($ep, $file)
             [CloudSpeed.SpeedTest]::UploadFile($ep, $file, $null, [Threading.CancellationToken]::None)
         } -OnDone {
@@ -248,7 +248,12 @@ function Start-CsFileUpload {
             $script:Ui.BtnSpeedFile.IsEnabled = $true
             if ($err) { $script:Ui.TxtSpeedFile.Text = "Error: $err"; return }
             $mbps = [double]@($r)[0]
-            $script:Ui.TxtSpeedFile.Text = 'Subida del archivo: {0:0.0} Mbps' -f $mbps
+            $script:Ui.TxtSpeedFile.Text = TF 'Subida del archivo: {0:0.0} Mbps' $mbps
             Set-CsStatus $script:Ui.TxtSpeedFile.Text
         })
+}
+
+function Update-CsLangVelocidad {
+    $script:Ui.GridSpeed.Items.Refresh()
+    if (-not $script:Speed.Test) { Update-CsSpeedRegions }
 }

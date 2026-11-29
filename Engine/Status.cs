@@ -19,6 +19,25 @@ namespace CloudSpeed
         /// <summary>0 = operativo, 1 = aviso, 2 = degradado, 3 = interrupción, -1 = sin datos</summary>
         public int Level { get; set; }
         public string State { get; set; }
+        // Textos en el idioma de la interfaz (State y Service quedan en español en el histórico y los CSV)
+        public string StateText { get { return Loc.T(State); } }
+        public string ServiceText { get { return Loc.T(Service); } }
+        public string ProviderText { get { return Loc.T(Provider); } }
+        string detailFormat; object[] detailArgs;
+        /// <summary>Detalle con huecos: Detail queda en español y DetailText se traduce al mostrarlo.</summary>
+        public void SetDetail(string format, params object[] args)
+        {
+            detailFormat = format; detailArgs = args;
+            Detail = string.Format(new System.Globalization.CultureInfo("es-ES"), format, args);
+        }
+        public string DetailText
+        {
+            get
+            {
+                if (detailFormat == null) return Loc.T(Detail);
+                return Loc.F(detailFormat, detailArgs.Select(a => a is string ? Loc.T((string)a) : a).ToArray());
+            }
+        }
         public string Detail { get; set; }
         public string Updated { get; set; }
         public string Page { get; set; }
@@ -90,11 +109,11 @@ namespace CloudSpeed
                 if (ip == null) throw new Exception("DNS sin direcciones");
                 r.DnsMs = Math.Round(sw.Elapsed.TotalMilliseconds, 1);
             }
-            catch (Exception ex) { r.Level = 3; r.State = "No responde"; r.Detail = "DNS: " + Inner(ex); return r; }
+            catch (Exception ex) { r.Level = 3; r.State = "No responde"; r.SetDetail("DNS: {0}", Inner(ex)); return r; }
             // 2. TCP 443
             double tlsMs; string err;
             double tcp = ProbeEngine.Connect(ip, 443, u.Host, timeoutMs, false, out tlsMs, out err);
-            if (double.IsNaN(tcp)) { r.Level = 3; r.State = "No responde"; r.Detail = "Conexión TCP: " + err; return r; }
+            if (double.IsNaN(tcp)) { r.Level = 3; r.State = "No responde"; r.SetDetail("Conexión TCP: {0}", err); return r; }
             r.ConnectMs = Math.Round(tcp, 1);
             // 3. HTTPS: cualquier respuesta < 500 significa que el servicio contesta
             sw.Restart();
@@ -114,7 +133,7 @@ namespace CloudSpeed
             catch (Exception ex) { r.Level = 3; r.State = "No responde"; r.Detail = "HTTPS: " + Inner(ex); return r; }
             r.HttpMs = Math.Round(sw.Elapsed.TotalMilliseconds, 1);
             if (r.Code >= 500) { r.Level = 2; r.State = "Error del servidor"; r.Detail = "HTTP " + r.Code; }
-            else if (r.HttpMs > 5000) { r.Level = 2; r.State = "Muy lento"; r.Detail = "HTTP " + r.Code + " en " + Math.Round(r.HttpMs.Value / 1000, 1) + " s"; }
+            else if (r.HttpMs > 5000) { r.Level = 2; r.State = "Muy lento"; r.SetDetail("HTTP {0} en {1} s", r.Code, Math.Round(r.HttpMs.Value / 1000, 1)); }
             else { r.Level = 0; r.State = "Responde"; r.Detail = "HTTP " + r.Code; }
             return r;
         }

@@ -86,7 +86,7 @@ namespace CloudSpeed
         {
             if (width < 200) width = 200; if (height < 120) height = 120;
             c.Children.Clear(); c.Width = width; c.Height = height;
-            if (pts.Count == 0) { Text(c, "Inicia un test para ver la curva de velocidad.", 0, height / 2 - 10, th.Muted, 13, false, TextAlignment.Center, width); return; }
+            if (pts.Count == 0) { Text(c, Loc.T("Inicia un test para ver la curva de velocidad."), 0, height / 2 - 10, th.Muted, 13, false, TextAlignment.Center, width); return; }
             double left = 62, right = 12, top = 30, bottom = 28;
             double pw = width - left - right, ph = height - top - bottom;
             double max = NiceMax(Math.Max(1, pts.Max(p => p.Mbps)) * 1.08);
@@ -124,7 +124,7 @@ namespace CloudSpeed
                 c.Children.Add(fill); c.Children.Add(pl);
                 Rectangle sw = new Rectangle { Width = 12, Height = 4, Fill = col };
                 Canvas.SetLeft(sw, lx); Canvas.SetTop(sw, 10); c.Children.Add(sw);
-                Text(c, stages[k], lx + 16, 2, th.Text, 12, false, TextAlignment.Left, 0);
+                Text(c, Loc.T(stages[k]), lx + 16, 2, th.Text, 12, false, TextAlignment.Left, 0);
                 lx += 110;
             }
         }

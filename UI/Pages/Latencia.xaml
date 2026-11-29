@@ -127,7 +127,7 @@
                   <DataGridTemplateColumn Header="" Width="30" MinWidth="30">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>
-                        <CheckBox IsChecked="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding HasEndpoint}" Margin="0" HorizontalAlignment="Center" ToolTip="Medir esta región"/>
+                        <CheckBox IsChecked="{Binding Selected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding HasEndpoint}" Margin="0" HorizontalAlignment="Center" ToolTip="{Binding MeasureTip}"/>
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
@@ -152,7 +152,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="Ubicación" Binding="{Binding City}" Width="*" MinWidth="110"/>
+                  <DataGridTextColumn Header="Ubicación" Binding="{Binding Place}" Width="*" MinWidth="110"/>
                   <DataGridTemplateColumn Header="P50 (mediana)" Width="160" MinWidth="160">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate>

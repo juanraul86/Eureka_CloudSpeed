@@ -18,8 +18,8 @@ using System.IO.Compression;
 [assembly: AssemblyDescription("Latencia desde este equipo a las regiones de Azure y AWS, con exportación a Excel y Power BI")]
 [assembly: AssemblyProduct("Eureka_CloudSpeed")]
 [assembly: AssemblyCopyright("Juan Raúl Ruiz · MIT")]
-[assembly: AssemblyVersion("1.3.0.0")]
-[assembly: AssemblyFileVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyFileVersion("1.4.0.0")]
 
 static class Program
 {
@@ -130,7 +130,7 @@ static class Program
 // (recurso "manifest.txt", líneas "<sha256> <ruta relativa>").
 public static class Integrity
 {
-    static readonly string[] Patterns = { "*.ps1", "*.psm1", "*.xaml", "*.cs", "*.json" };
+    static readonly string[] Patterns = { "*.ps1", "*.psm1", "*.xaml", "*.cs", "*.json", "*.tsv" };
     static readonly string[] SkipDirs = { "Build", "Dist", "Datos", "Exportaciones", "Config", ".git", ".github", ".signpath", "Tests", "Eureka_CloudSpeed_Datos" };
 
     public static string Verify(string root)

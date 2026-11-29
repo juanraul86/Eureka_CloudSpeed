@@ -88,7 +88,7 @@
           <DataGrid.Columns>
             <DataGridTextColumn Header="Fecha" Binding="{Binding Time, StringFormat={}{0:dd/MM HH:mm:ss}}" Width="110" MinWidth="110"/>
             <DataGridTextColumn Header="Región" Binding="{Binding Region}" Width="*" MinWidth="170"/>
-            <DataGridTextColumn Header="Modo" Binding="{Binding Mode}" Width="140" MinWidth="140"/>
+            <DataGridTextColumn Header="Modo" Binding="{Binding ModeText}" Width="140" MinWidth="140"/>
             <DataGridTextColumn Header="Latencia" Binding="{Binding LatencyMs, StringFormat={}{0:0.0} ms}" Width="80" MinWidth="80" ElementStyle="{StaticResource Num}"/>
             <DataGridTextColumn Header="Jitter" Binding="{Binding JitterMs, StringFormat={}{0:0.0} ms}" Width="70" MinWidth="70" ElementStyle="{StaticResource Num}"/>
             <DataGridTextColumn Header="Descarga" Binding="{Binding DownMbps, StringFormat={}{0:0.0} Mbps}" Width="100" MinWidth="100" ElementStyle="{StaticResource Num}"/>

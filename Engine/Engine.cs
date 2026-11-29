@@ -36,6 +36,7 @@ namespace CloudSpeed
         public string Key { get { return Cloud + "|" + Code; } }
         public string Label { get { return Cloud + " · " + Name; } }
         public bool HasEndpoint { get { return !string.IsNullOrWhiteSpace(Host); } }
+        public override string ToString() { return Label; }
     }
 
     public class Sample
@@ -90,7 +91,9 @@ namespace CloudSpeed
         public string City { get { return Info.City + ", " + Info.Country; } }
         public string Label { get { return Info.Label; } }
         public bool HasEndpoint { get { return Info.HasEndpoint; } }
-        public string Tip { get { return Info.HasEndpoint ? Info.Host : Info.Note; } }
+        public string Place { get { return Loc.T(Info.City) + ", " + Loc.T(Info.Country); } }
+        public string MeasureTip { get { return Loc.T("Medir esta región"); } }
+        public string Tip { get { return Info.HasEndpoint ? Info.Host : Loc.T(Info.Note); } }
         public List<Sample> Samples { get { return samples; } }
 
         public bool Selected { get { return selected; } set { if (selected != value) { selected = value; Notify("Selected"); } } }
@@ -117,11 +120,11 @@ namespace CloudSpeed
         {
             get
             {
-                if (!Info.HasEndpoint) return "Sin endpoint";
-                if (measuring) return "Midiendo…";
+                if (!Info.HasEndpoint) return Loc.T("Sin endpoint");
+                if (measuring) return Loc.T("Midiendo…");
                 if (Count == 0) return "—";
-                if (OkCount == 0) return "Sin respuesta";
-                return Loss > 0 ? "Pérdidas" : "OK";
+                if (OkCount == 0) return Loc.T("Sin respuesta");
+                return Loss > 0 ? Loc.T("Pérdidas") : "OK";
             }
         }
 

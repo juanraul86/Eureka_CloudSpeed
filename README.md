@@ -10,7 +10,7 @@
 
 Herramienta portable para Windows que mide la latencia **desde tu equipo** a las regiones de **Microsoft Azure** y **Amazon Web Services**. Muestra los resultados en directo, sin congelar la ventana, y los exporta a **Excel con gráficos nativos** y a **Power BI Desktop** (versión gratuita).
 
-**Versión 1.3.0 · noviembre de 2026** · De la familia de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils).
+**Versión 1.4.0 · noviembre de 2026** · 8 idiomas · De la familia de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils).
 
 ![Ranking de latencia en directo a regiones de Azure y AWS](Docs/img/01-latencia-ranking.png)
 
@@ -48,8 +48,13 @@ Herramienta portable para Windows que mide la latencia **desde tu equipo** a las
   - **Power BI**: libro con todo el **histórico** en modelo en estrella (Mediciones, Regiones con latitud y longitud, Sesiones), un archivo `.pbids` que lo abre en Power BI Desktop, las medidas DAX y una guía paso a paso. Alternativa: consultas de Power Query que leen el histórico en CSV directamente.
   - **CSV** e **informe HTML** autocontenido (modo claro y oscuro).
 - **Etiquetas** ("Oficina · fibra", "Casa · VPN"…) para comparar redes en Excel o Power BI.
-- **Modo claro u oscuro**, interfaz en español.
+- **Interfaz en 8 idiomas**: español, inglés, euskera, catalán, valenciano, gallego, francés y portugués. Se cambia en la cabecera, sin reiniciar; la primera vez se usa el idioma de Windows. Los informes exportados y las guías están en español.
+- **Modo claro u oscuro**.
 - **No necesita administrador** y no instala nada.
+
+### In English
+
+Free, portable, open-source Windows tool to measure latency and speed **from your own network** to 75 Azure and AWS regions, check cloud service status and export to Excel and Power BI. The interface is available in **8 languages**: Spanish, English, Basque, Catalan, Valencian, Galician, French and Portuguese (use the selector in the header). Exported reports and guides are in Spanish. [More information in English](https://juanraul86.github.io/Eureka_CloudSpeed/en/).
 
 ## Cómo mide
 
@@ -66,7 +71,7 @@ Es la misma idea que usan otros medidores web, pero desde la red real del equipo
 
 - Windows 10 u 11 con Windows PowerShell 5.1 (incluido en Windows).
 - Salida a Internet por el puerto 443.
-- Para Power BI: Power BI Desktop (gratuito).
+- Para Power BI: Power BI Desktop (gratuito). Si no está instalado, la aplicación ofrece descargarlo e instalarlo.
 
 ## Inicio rápido
 
@@ -98,7 +103,7 @@ Es la misma idea que usan otros medidores web, pero desde la red real del equipo
 |---------|-----------|
 | `Datos\` | Histórico acumulado (`Mediciones.csv`, `Regiones.csv`, `Sesiones.csv`), que es la fuente de Power BI. |
 | `Exportaciones\` | Excel, CSV, HTML y la carpeta `PowerBI\`. |
-| `Config\` | Preferencias de la interfaz. |
+| `Config\` | Preferencias de la interfaz (tema, idioma, filtros…). |
 
 Con el ejecutable portable, estas carpetas se crean en `Eureka_CloudSpeed_Datos`, junto al .exe.
 
@@ -118,6 +123,8 @@ Engine\*.cs            Medición, test de velocidad, rangos de IP, gráficos y e
 Modules\               Core (rutas, catálogo, preferencias) y Export (Excel, CSV, HTML, Power BI)
 UI\                    Ventana (MainWindow.xaml), tema (Theme.xaml), armazón (Shell.ps1) y latencia (Gui.ps1)
 UI\Pages\              Una página XAML + script por sección
+UI\I18n.ps1            Carga de idiomas y cambio en caliente
+Lang\*.tsv             Traducciones: una fila por texto y una columna por idioma
 Herramientas\          Scripts de Azure y AWS para el test de velocidad, prueba automática (crea, mide y borra),
                        firma SigV4, política IAM mínima y verificación de cumplimiento
 Docs\                  Manual de uso, documentación técnica, bitácora de versiones y revisión de seguridad
@@ -133,7 +140,8 @@ No incluye telemetría y los resultados se quedan en tu equipo. Solo se conecta 
 - las fuentes públicas de precios (`prices.azure.com` y la lista de precios de EC2) y de rangos de IP (Microsoft Download Center e `ip-ranges.amazonaws.com`), cuando abres esas secciones;
 - las páginas de estado públicas de Microsoft, AWS, Google, GitHub y Cloudflare y los servicios que se comprueban (más `wikipedia.org` como control), solo al abrir **Estado de servicios** o con la comprobación automática activada;
 - tus propias cuentas de almacenamiento, en el test de velocidad;
-- `ipinfo.io`, solo si pulsas **Ver mi conexión**.
+- `ipinfo.io`, solo si pulsas **Ver mi conexión**;
+- Microsoft (`winget`, Microsoft Store y `download.microsoft.com`), solo si exportas a Power BI sin tener Power BI Desktop: se calcula la duración y, si lo aceptas, se instala.
 
 El histórico se conserva 12 meses por defecto (configurable) y se puede borrar entero desde **Ayuda → Privacidad: tus datos**.
 
@@ -160,7 +168,7 @@ La revisión completa de seguridad, confidencialidad y buenas prácticas de Azur
 
 ```powershell
 .\Herramientas\Probar-Velocidad.ps1 -Nube AWS -Region eu-north-1
-.\Herramientas\Probar-Velocidad.ps1 -Nube Azure -Region westeurope [-Tenant <directorio>]
+.\Herramientas\Probar-Velocidad.ps1 -Nube Azure -Region spaincentral [-Tenant <directorio>]
 ```
 
 Crea el almacenamiento, mide, **lo borra siempre** (aunque falle) y comprueba que no queda nada que genere cargos. Al final pregunta si quieres mantener la sesión de la CLI o cerrarla.

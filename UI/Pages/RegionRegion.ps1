@@ -40,7 +40,7 @@ function Update-CsR2R {
     $script:R2R.Current = $shown
     $u.GridR2R.ItemsSource = $shown
     $best = @($list | Select-Object -First 3 | ForEach-Object { "$($_.Destination) ($($_.Ms) ms)" }) -join ' · '
-    $u.TxtR2RBest.Text = "Más cercanas a $src`: $best    ·    mostrando $($shown.Count) de $($list.Count) regiones"
+    $u.TxtR2RBest.Text = TF 'Más cercanas a {0}: {1}    ·    mostrando {2} de {3} regiones' $src $best $shown.Count $list.Count
     Update-CsR2RChart
 }
 
@@ -57,7 +57,7 @@ function Update-CsR2RChart {
 function Show-CsPageRegionRegion { if ($script:R2R) { Update-CsR2RChart } }
 
 function Export-CsR2RMatrix {
-    $f = Save-CsFileDialog 'Latencia_entre_regiones_Azure.xlsx' 'Libro de Excel (*.xlsx)|*.xlsx'
+    $f = Save-CsFileDialog 'Latencia_entre_regiones_Azure.xlsx' ((T 'Libro de Excel') + ' (*.xlsx)|*.xlsx')
     if (-not $f) { return }
     $wb = New-Object CloudSpeed.XWorkbook
     $sh = $wb.AddSheet('Matriz')
@@ -75,5 +75,7 @@ function Export-CsR2RMatrix {
     $sh.Widths[0] = 24; for ($i = 1; $i -lt $hdr.Count; $i++) { $sh.Widths[$i] = 9 }
     $t = New-Object CloudSpeed.XTable; $t.Name = 'TablaLatencia'; $t.Row0 = $h0; $t.Col0 = 0; $t.Row1 = $last; $t.Col1 = $hdr.Count - 1
     $sh.Tables.Add($t)
-    try { $wb.Save($f); Set-CsStatus "Matriz guardada: $f"; Invoke-Item $f } catch { Show-CsMessage "No se pudo guardar:`n$($_.Exception.Message)" 'Error' }
+    try { $wb.Save($f); Set-CsStatus (TF 'Matriz guardada: {0}' $f); Invoke-Item $f } catch { Show-CsMessage (TF "No se pudo guardar:`n{0}" $_.Exception.Message) 'Error' }
 }
+
+function Update-CsLangRegionRegion { Update-CsR2R }
