@@ -317,7 +317,8 @@ function Invoke-CsExport([string]$Kind) {
                 $r = Export-CsPowerBI -Catalog $script:Cat
                 Set-CsStatus (TF 'Power BI: {0} mediciones del histórico en {1}' $r.Rows $r.Workbook)
                 Start-Process explorer.exe "`"$($r.Folder)`""
-                if (-not (Test-CsPowerBI)) { Request-CsPowerBI $r.Rows $r.Workbook $r.Folder; return }
+                $script:PbiMissing = -not (Test-CsPowerBI); Update-CsPowerBIPanel
+                if ($script:PbiMissing) { Request-CsPowerBI $r.Rows $r.Folder; return }
                 Show-CsMessage (TF "Datos para Power BI listos ({0} mediciones de todo el histórico).`n`n1. Abre Power BI Desktop (gratuito).`n2. Haz doble clic en Abrir_en_Power_BI.pbids, o usa Obtener datos > Libro de Excel y elige:`n   {1}`n3. Marca las tablas Mediciones, Regiones y Sesiones y pulsa Cargar.`n`nEn Guia-Power-BI.html tienes las medidas DAX y los visuales recomendados. Para actualizar, vuelve a pulsar este botón y luego Actualizar en Power BI." $r.Rows $r.Workbook)
             }
         }
@@ -341,6 +342,8 @@ function Set-CsLanguage([string]$Code) {
     <# Cambia el idioma sin reiniciar: textos fijos, textos de cada sección ya abierta y gráficos. #>
     $lang = Select-CsLanguageTable $Code
     $script:G.LangChosen = $true
+    # El desplegable sigue al idioma activo (también si el cambio no viene de él)
+    $script:Ui.CmbLang.SelectedIndex = [array]::IndexOf(@($script:Languages | ForEach-Object Code), $lang.Code)
     try { $script:Ui.Window.Language = [System.Windows.Markup.XmlLanguage]::GetLanguage($lang.Culture) } catch { }
     Update-CsI18nTree
     Update-CsI18nCombos
@@ -458,6 +461,7 @@ function Show-CsGui {
     $u.BtnReset.Add_Click({ Reset-CsResults })
     $u.BtnExcel.Add_Click({ Invoke-CsExport 'Excel' })
     $u.BtnPowerBI.Add_Click({ Invoke-CsExport 'PowerBI' })
+    $u.BtnPbiInstall.Add_Click({ Request-CsPowerBI })
     $u.BtnCsv.Add_Click({ Invoke-CsExport 'Csv' })
     $u.BtnHtml.Add_Click({ Invoke-CsExport 'Html' })
     $u.BtnFolder.Add_Click({ Start-Process explorer.exe "`"$(Get-CsDataRoot)`"" })
@@ -503,6 +507,7 @@ function Show-CsGui {
         })
     $script:Timer.Start()
 
+    Start-CsPowerBICheck
     if ($env:CS_CAPTURE) { Initialize-CsCapture $env:CS_CAPTURE }
     if ($script:AutoStart) { $win.Add_ContentRendered({ [void](Start-CsRound) }) }
     [void]$win.ShowDialog()

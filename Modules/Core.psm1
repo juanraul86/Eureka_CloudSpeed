@@ -1,7 +1,7 @@
 ﻿# Core.psm1 - Rutas, catálogo de regiones, preferencias y carga del motor en C#.
 
 $script:Root = Split-Path $PSScriptRoot -Parent
-$script:Version = '1.4.0'
+$script:Version = '1.4.1'
 
 function Get-CsRoot { $script:Root }
 function Get-CsVersion { $script:Version }

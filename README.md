@@ -10,7 +10,7 @@
 
 Herramienta portable para Windows que mide la latencia **desde tu equipo** a las regiones de **Microsoft Azure** y **Amazon Web Services**. Muestra los resultados en directo, sin congelar la ventana, y los exporta a **Excel con gráficos nativos** y a **Power BI Desktop** (versión gratuita).
 
-**Versión 1.4.0 · noviembre de 2026** · 8 idiomas · De la familia de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils).
+**Versión 1.4.1 · noviembre de 2026** · 8 idiomas · De la familia de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils).
 
 ![Ranking de latencia en directo a regiones de Azure y AWS](Docs/img/01-latencia-ranking.png)
 
@@ -71,7 +71,7 @@ Es la misma idea que usan otros medidores web, pero desde la red real del equipo
 
 - Windows 10 u 11 con Windows PowerShell 5.1 (incluido en Windows).
 - Salida a Internet por el puerto 443.
-- Para Power BI: Power BI Desktop (gratuito). Si no está instalado, la aplicación ofrece descargarlo e instalarlo.
+- Para Power BI: Power BI Desktop (gratuito). Si no está instalado, la aplicación lo detecta al abrir y ofrece descargarlo e instalarlo (**Latencia → Exportar → Instalar Power BI**).
 
 ## Inicio rápido
 
@@ -141,7 +141,7 @@ No incluye telemetría y los resultados se quedan en tu equipo. Solo se conecta 
 - las páginas de estado públicas de Microsoft, AWS, Google, GitHub y Cloudflare y los servicios que se comprueban (más `wikipedia.org` como control), solo al abrir **Estado de servicios** o con la comprobación automática activada;
 - tus propias cuentas de almacenamiento, en el test de velocidad;
 - `ipinfo.io`, solo si pulsas **Ver mi conexión**;
-- Microsoft (`winget`, Microsoft Store y `download.microsoft.com`), solo si exportas a Power BI sin tener Power BI Desktop: se calcula la duración y, si lo aceptas, se instala.
+- Microsoft (`winget`, Microsoft Store y `download.microsoft.com`), solo si exportas a Power BI o pulsas **Instalar Power BI** sin tener Power BI Desktop: se calcula la duración y, si lo aceptas, se instala.
 
 El histórico se conserva 12 meses por defecto (configurable) y se puede borrar entero desde **Ayuda → Privacidad: tus datos**.
 

@@ -2,6 +2,11 @@
 
 La bitácora completa (con lo que se publica en cada versión y el registro de operaciones en la nube) está en [`Docs/Bitacora-de-versiones.html`](Docs/Bitacora-de-versiones.html). Cada compilación deja en `Dist/MANIFIESTO-v<versión>.txt` las huellas SHA-256 y la lista de archivos publicados.
 
+## 1.4.1 · 29/11/2026
+- Nuevo: la aplicación comprueba al abrir si falta **Power BI Desktop** (detección local, sin conectarse a Internet) y, si falta, lo indica en **Latencia → Exportar** con el botón **Instalar Power BI**: ya no hace falta medir ni exportar antes. El aviso previo y la confirmación no cambian.
+- Al instalarse, el aviso y el botón desaparecen. Traducido a los 8 idiomas.
+- Corrección: al medir, el número de puesto del ranking podía quedarse sin actualizar en algunas filas.
+
 ## 1.4.0 · 29/11/2026
 - Nuevo: **interfaz en 8 idiomas** (español, inglés, euskera, catalán, valenciano, gallego, francés y portugués), con selector en la cabecera. El cambio es inmediato, sin reiniciar, y la elección se guarda. La primera vez se usa el idioma de Windows. También se traducen los gráficos, los mensajes, los países y ciudades, y el formato de los números.
 - Nuevo: al exportar a **Power BI** sin tener Power BI Desktop, la aplicación ofrece descargarlo e instalarlo en segundo plano. Antes avisa del origen, el tamaño, la licencia y los minutos que tardará con tu conexión; nunca instala nada sin confirmación.

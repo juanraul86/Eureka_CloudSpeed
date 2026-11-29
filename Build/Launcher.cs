@@ -18,8 +18,8 @@ using System.IO.Compression;
 [assembly: AssemblyDescription("Latencia desde este equipo a las regiones de Azure y AWS, con exportación a Excel y Power BI")]
 [assembly: AssemblyProduct("Eureka_CloudSpeed")]
 [assembly: AssemblyCopyright("Juan Raúl Ruiz · MIT")]
-[assembly: AssemblyVersion("1.4.0.0")]
-[assembly: AssemblyFileVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyFileVersion("1.4.1.0")]
 
 static class Program
 {

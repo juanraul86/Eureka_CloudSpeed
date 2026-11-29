@@ -53,35 +53,64 @@ $script:PbiInstallJob = {
     $code
 }
 
-function Request-CsPowerBI([int]$Rows, [string]$Workbook, [string]$Folder) {
-    <# Power BI Desktop no está instalado: calcula la duración y ofrece descargarlo e instalarlo. #>
+function Start-CsPowerBICheck {
+    <# Al abrir: detección local en segundo plano (sin conexiones ni retraso). Si falta, se muestra el botón Instalar. #>
+    $script:PbiMissing = $false
+    [void](Start-CsJob -Script ${function:Test-CsPowerBI} -OnDone {
+            param($res, $err)
+            if ($err -or @($res).Count -eq 0) { return }
+            $script:PbiMissing = -not @($res)[-1]
+            Update-CsPowerBIPanel
+            if ($script:PbiMissing -and -not $script:G.Running -and $script:G.Round -eq 0) { Set-CsStatus 'Power BI Desktop no está instalado: puedes instalarlo en Latencia, Exportar.' }
+        })
+}
+
+function Update-CsPowerBIPanel {
+    $u = $script:Ui
+    $running = [bool]($script:Pbi -and $script:Pbi.Running)
+    $u.BoxPbi.Visibility = $(if ($script:PbiMissing -or $running) { 'Visible' } else { 'Collapsed' })
+    $u.BtnPbiInstall.Visibility = $(if ($running) { 'Collapsed' } else { 'Visible' })
+    $u.TxtPbi.Text = $(if ($running) { TF 'Instalando Power BI Desktop… (unos {0} minutos)' $script:Pbi.Minutes } else { T 'Power BI Desktop no está instalado en este equipo.' })
+}
+
+function Update-CsLangLatencia { Update-CsPowerBIPanel }
+
+function Request-CsPowerBI([int]$Rows, [string]$Folder) {
+    <# Power BI Desktop no está instalado: calcula la duración y ofrece descargarlo e instalarlo.
+       Con datos recién exportados recibe el número de mediciones y la carpeta. #>
     if ($script:Pbi -and $script:Pbi.Running) { Show-CsMessage 'La instalación de Power BI Desktop ya está en curso.'; return }
     $script:Pbi = @{ Running = $false; Rows = $Rows; Folder = $Folder; LastText = '' }
     if (-not (Test-Path -LiteralPath $script:Winget)) {
-        $t = T "Los datos para Power BI están listos, pero Power BI Desktop no está instalado en este equipo y Windows no tiene winget para instalarlo.`n`n¿Abrir la página oficial de descarga de Microsoft?"
+        $t = T "Power BI Desktop no está instalado en este equipo y Windows no tiene winget para instalarlo.`n`n¿Abrir la página oficial de descarga de Microsoft?"
         if (Confirm-CsAction $t) { Start-Process 'https://www.microsoft.com/download/details.aspx?id=58494' }
         return
     }
-    $script:Ui.BtnPowerBI.IsEnabled = $false
+    $script:Ui.BtnPowerBI.IsEnabled = $false; $script:Ui.BtnPbiInstall.IsEnabled = $false
     [void](Start-CsJob -Status 'Power BI Desktop no está instalado: calculando el tamaño y la duración de la descarga…' -Arguments @($script:Winget) -Script $script:PbiEstimateJob -OnDone {
             param($res, $err)
-            $script:Ui.BtnPowerBI.IsEnabled = $true
+            $script:Ui.BtnPowerBI.IsEnabled = $true; $script:Ui.BtnPbiInstall.IsEnabled = $true
             $e = @($res | Where-Object { $_.Minutes })[0]
             if (-not $e) { $e = [pscustomobject]@{ SizeMB = 900; Minutes = 10 } }
-            $t = TF "Los datos para Power BI están listos ({0} mediciones), pero Power BI Desktop no está instalado en este equipo.`n`n¿Descargarlo e instalarlo ahora?`n`n• Es gratuito y se obtiene de Microsoft (Microsoft Store; si no está disponible, el instalador oficial).`n• Descarga aproximada: {1} MB. Estará disponible en unos {2} minutos con tu conexión.`n• Se hace en segundo plano, sin ventanas: puedes seguir usando Eureka_CloudSpeed y te avisará al terminar.`n• Si hace falta el instalador oficial, Windows pedirá permiso de administrador.`n• Al continuar aceptas la licencia de Microsoft (https://powerbi.microsoft.com/desktop-eula/) y las condiciones de Microsoft Store." $script:Pbi.Rows $e.SizeMB $e.Minutes
+            $head = $(if ($script:Pbi.Rows) { TF 'Los datos para Power BI están listos ({0} mediciones), pero Power BI Desktop no está instalado en este equipo.' $script:Pbi.Rows } else { T 'Power BI Desktop no está instalado en este equipo.' })
+            $t = $head + "`n`n" + (TF "¿Descargarlo e instalarlo ahora?`n`n• Es gratuito y se obtiene de Microsoft (Microsoft Store; si no está disponible, el instalador oficial).`n• Descarga aproximada: {0} MB. Estará disponible en unos {1} minutos con tu conexión.`n• Se hace en segundo plano, sin ventanas: puedes seguir usando Eureka_CloudSpeed y te avisará al terminar.`n• Si hace falta el instalador oficial, Windows pedirá permiso de administrador.`n• Al continuar aceptas la licencia de Microsoft (https://powerbi.microsoft.com/desktop-eula/) y las condiciones de Microsoft Store." $e.SizeMB $e.Minutes)
             if (Confirm-CsAction $t) { Start-CsPowerBIInstall $e.Minutes }
-            else { Set-CsStatus 'Power BI Desktop no se ha instalado. Los datos exportados siguen en la carpeta PowerBI.' }
+            elseif ($script:Pbi.Folder) { Set-CsStatus 'Power BI Desktop no se ha instalado. Los datos exportados siguen en la carpeta PowerBI.' }
+            else { Set-CsStatus 'Power BI Desktop no se ha instalado.' }
         })
 }
 
 function Start-CsPowerBIInstall([int]$Minutes) {
     $script:Pbi.Running = $true; $script:Pbi.Start = Get-Date; $script:Pbi.Minutes = $Minutes
+    Update-CsPowerBIPanel
     [void](Start-CsJob -Arguments @($script:Winget) -Script $script:PbiInstallJob -OnDone {
             param($res, $err)
             $script:Pbi.Running = $false
             $code = @($res)[-1]
-            if (Test-CsPowerBI) {
+            $script:PbiMissing = -not (Test-CsPowerBI)
+            Update-CsPowerBIPanel
+            if (-not $script:PbiMissing) {
                 Set-CsStatus 'Power BI Desktop instalado.'
+                if (-not $script:Pbi.Folder) { Show-CsMessage 'Power BI Desktop se ha instalado correctamente.'; return }
                 if (Confirm-CsAction (T "Power BI Desktop se ha instalado correctamente.`n`n¿Abrir ahora los datos exportados?`nMarca las tablas Mediciones, Regiones y Sesiones y pulsa Cargar.")) { Invoke-Item (Join-Path $script:Pbi.Folder 'Abrir_en_Power_BI.pbids') }
                 return
             }

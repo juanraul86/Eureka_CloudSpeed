@@ -57,6 +57,13 @@
             <StackPanel>
               <Button x:Name="BtnExcel" Content="Excel con gráficos" HorizontalAlignment="Stretch"/>
               <Button x:Name="BtnPowerBI" Content="Power BI (histórico)" HorizontalAlignment="Stretch"/>
+              <Border x:Name="BoxPbi" Visibility="Collapsed" Background="{DynamicResource SurfaceAlt}" BorderBrush="{DynamicResource Border}" BorderThickness="1" CornerRadius="6" Padding="10,8" Margin="0,2,0,8">
+                <StackPanel>
+                  <TextBlock x:Name="TxtPbi" Style="{StaticResource Muted}" Text="Power BI Desktop no está instalado en este equipo."/>
+                  <Button x:Name="BtnPbiInstall" Content="Instalar Power BI" HorizontalAlignment="Left" Margin="0,6,0,0"
+                          ToolTip="Muestra el tamaño y los minutos que tardará. No se instala nada sin tu confirmación."/>
+                </StackPanel>
+              </Border>
               <WrapPanel>
                 <Button x:Name="BtnCsv" Content="CSV" Padding="12,5"/>
                 <Button x:Name="BtnHtml" Content="Informe HTML" Padding="12,5"/>

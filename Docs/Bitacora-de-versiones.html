@@ -35,13 +35,24 @@
 </section>
 
 <section>
+  <h2>1.4.1 · 29/11/2026 · Instalar Power BI desde la aplicación</h2>
+  <ul>
+    <li>Detección de Power BI Desktop <b>al abrir</b> (local, en segundo plano y sin conexiones) y botón <b>Instalar Power BI</b> en Latencia → Exportar. Sigue pidiendo confirmación con el origen, el tamaño, la licencia y los minutos.</li>
+    <li>Probado en la interfaz con un instalador simulado: botón visible y oculto, aceptar, rechazar, error y sin <code>winget</code>; textos en los 8 idiomas.</li>
+    <li><b>Prueba real (29/11/2026, 14:02)</b>: exportación de 608 mediciones, aviso aceptado por el usuario e instalación de Power BI Desktop 2.160.1151.0 desde Microsoft Store en 63 segundos (estimados: 4 minutos, con margen), en segundo plano. Al terminar, la aplicación lo detectó y ofreció abrir los datos.</li>
+    <li>Corrección: el número de puesto del ranking podía quedarse sin actualizar en algunas filas al medir. El desplegable de idioma sigue siempre al idioma activo.</li>
+    <li>Sin operaciones en Azure ni AWS. Release <a href="https://github.com/juanraul86/Eureka_CloudSpeed/releases/tag/v1.4.1">v1.4.1</a>, <b>sin firmar</b>.</li>
+  </ul>
+</section>
+
+<section>
   <h2>1.4.0 · 29/11/2026 · Interfaz en 8 idiomas</h2>
   <h3>Nuevo</h3>
   <ul>
-    <li><b>8 idiomas</b> (español, inglés, euskera, catalán, valenciano, gallego, francés y portugués), con selector en la cabecera y cambio inmediato. 604 textos traducidos en <code>Lang\*.tsv</code>, con el mismo sistema que Eureka_Utils.</li>
+    <li><b>8 idiomas</b> (español, inglés, euskera, catalán, valenciano, gallego, francés y portugués), con selector en la cabecera y cambio inmediato. 612 textos traducidos en <code>Lang\*.tsv</code>, con el mismo sistema que Eureka_Utils.</li>
     <li>Se traducen las 13 secciones, los gráficos, los mensajes, los diagnósticos del estado de servicios, los países y ciudades, y el formato de los números. La primera vez se usa el idioma de Windows.</li>
     <li>Siguen en español los informes exportados, el histórico, el modo consola y las guías (compatibilidad con Power BI y con los datos ya guardados).</li>
-    <li><b>Instalación guiada de Power BI Desktop</b> al exportar sin tenerlo: aviso con origen, tamaño, licencia y minutos estimados; instalación en segundo plano solo si se acepta. Probada con un <code>winget</code> simulado (aceptar, rechazar, error y sin winget); la instalación real no se ha ejecutado en el equipo de desarrollo.</li>
+    <li><b>Instalación guiada de Power BI Desktop</b> al exportar sin tenerlo: aviso con origen, tamaño, licencia y minutos estimados; instalación en segundo plano solo si se acepta. Probada con un <code>winget</code> simulado (aceptar, rechazar, error y sin winget); la prueba real se hizo en la 1.4.1.</li>
     <li><code>CS_LANG</code> (idioma de las capturas) y <code>CS_DEMO</code> (oculta la ruta de datos al grabar vídeos).</li>
     <li>Web del proyecto en <a href="https://juanraul86.github.io/Eureka_CloudSpeed/">GitHub Pages</a>, con <a href="https://juanraul86.github.io/Eureka_CloudSpeed/en/">página en inglés</a>, mejoras de SEO y distintivos en el README.</li>
   </ul>

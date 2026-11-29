@@ -19,7 +19,7 @@
 <body>
 <header>
   <h1>Documentación técnica</h1>
-  <p>Eureka_CloudSpeed 1.4.0 · arquitectura, componentes, datos, seguridad, compilación y mantenimiento</p>
+  <p>Eureka_CloudSpeed 1.4.1 · arquitectura, componentes, datos, seguridad, compilación y mantenimiento</p>
   <nav><a href="https://juanraul86.github.io/Eureka_CloudSpeed/">Web del proyecto</a><a href="index.html">Inicio</a><a href="Manual-de-usuario.html">Manual de uso</a><a href="Bitacora-de-versiones.html">Bitácora de versiones</a><a href="Revision-seguridad-y-confidencialidad.html">Revisión de seguridad</a></nav>
 </header>
 <main>
@@ -119,7 +119,7 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <tr><td>Precios VM / IA (<code>PreciosVm</code>, <code>PreciosIa</code>)</td><td><code>Precios.ps1</code></td><td>Consultas en segundo plano; caché diaria en <code>Datos\cache</code>.</td></tr>
     <tr><td>Regiones, Mapa, Nubes</td><td><code>Info.ps1</code></td><td>Directorio de regiones común a las tres secciones.</td></tr>
     <tr><td>Búsqueda de IP, Rangos (<code>Ip</code>, <code>Rangos</code>)</td><td><code>Red.ps1</code></td><td>Descarga al pulsar; carga en segundo plano.</td></tr>
-    <tr><td>Instalación de Power BI</td><td><code>PowerBI.ps1</code></td><td><code>Test-CsPowerBI</code> (Store, archivos y registro), estimación de tamaño y duración, y <code>winget install</code> en segundo plano: <code>9NTXR16HNW1T</code> (Microsoft Store) y, si falla, <code>Microsoft.PowerBI</code>. Identificadores fijos, ruta fija de <code>winget.exe</code> y confirmación previa obligatoria.</td></tr>
+    <tr><td>Instalación de Power BI</td><td><code>PowerBI.ps1</code></td><td><code>Test-CsPowerBI</code> (Store, archivos y registro; al abrir se ejecuta en segundo plano con <code>Start-CsPowerBICheck</code>, sin conexiones), panel con el botón Instalar (<code>Update-CsPowerBIPanel</code>), estimación de tamaño y duración, y <code>winget install</code> en segundo plano: <code>9NTXR16HNW1T</code> (Microsoft Store) y, si falla, <code>Microsoft.PowerBI</code>. Identificadores fijos, ruta fija de <code>winget.exe</code> y confirmación previa obligatoria.</td></tr>
     <tr><td>Ayuda (<code>Ayuda</code>)</td><td><code>Ayuda.ps1</code></td><td>Preguntas frecuentes, plazo de conservación y borrado del histórico.</td></tr>
   </table>
   <p>Tema claro/oscuro: <code>Set-CsTheme</code> sustituye los pinceles de <code>Application.Resources</code>; los estilos usan <code>DynamicResource</code>. Capturas automáticas para documentación: variable <code>CS_CAPTURE=&lt;carpeta&gt;</code> (recorre todas las secciones en claro y oscuro); <code>CS_LANG=&lt;código&gt;</code> elige el idioma y <code>CS_DEMO=1</code> oculta la ruta de datos al grabar.</p>
@@ -157,7 +157,7 @@ Eureka_CloudSpeed.ps1 ──► Modules\Core.psm1 (rutas, catálogo, preferencia
     <tr><td>Comprobación desde la red</td><td>20 servicios de <code>status-sources.json</code> (incluye <code>wikipedia.org</code> como control)</td><td>Igual que la anterior</td></tr>
     <tr><td>Tu conexión</td><td><code>ipinfo.io</code></td><td>Solo al pulsar Ver mi conexión</td></tr>
     <tr><td>Datos de referencia</td><td>azure-speed-test (blrchen, MIT), Natural Earth (dominio público) vía world-atlas (ISC)</td><td>Incluidos en <code>Catalog\</code>; sin conexión</td></tr>
-    <tr><td>Instalación de Power BI Desktop</td><td><code>winget</code>, Microsoft Store y <code>download.microsoft.com</code></td><td>Solo al exportar a Power BI sin tenerlo instalado; la instalación, solo si se acepta</td></tr>
+    <tr><td>Instalación de Power BI Desktop</td><td><code>winget</code>, Microsoft Store y <code>download.microsoft.com</code></td><td>Solo al exportar a Power BI o pulsar Instalar Power BI sin tenerlo; la instalación, solo si se acepta</td></tr>
   </table>
 </section>
 

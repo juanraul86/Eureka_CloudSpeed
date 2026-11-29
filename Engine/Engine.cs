@@ -112,7 +112,8 @@ namespace CloudSpeed
         public double? Loss { get; private set; }
         public double? TlsP50 { get; private set; }
         public string Ip { get; private set; }
-        public int? Rank { get; set; }
+        int? rank;
+        public int? Rank { get { return rank; } set { if (rank != value) { rank = value; Notify("Rank"); } } }
         public double BarWidth { get; private set; }
         public string LevelColor { get { return Stats.Level(P50.HasValue ? P50.Value : double.NaN); } }
         public double SortKey { get { return P50.HasValue ? P50.Value : (Count > 0 ? 1e9 : 1e10); } }

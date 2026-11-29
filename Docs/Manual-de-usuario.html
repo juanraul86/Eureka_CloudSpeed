@@ -19,7 +19,7 @@
 <body>
 <header>
   <h1>Manual de uso</h1>
-  <p>Eureka_CloudSpeed 1.4.0 · cómo medir, comparar, consultar y exportar</p>
+  <p>Eureka_CloudSpeed 1.4.1 · cómo medir, comparar, consultar y exportar</p>
   <nav><a href="https://juanraul86.github.io/Eureka_CloudSpeed/">Web del proyecto</a><a href="index.html">Inicio</a><a href="Documentacion-tecnica.html">Documentación técnica</a><a href="Bitacora-de-versiones.html">Bitácora de versiones</a><a href="Revision-seguridad-y-confidencialidad.html">Revisión de seguridad</a></nav>
 </header>
 <main>
@@ -145,12 +145,13 @@
     <li>Pega las medidas de <code>Medidas.dax</code> y sigue <code>Guia-Power-BI.html</code>.</li>
   </ol>
   <h3>Si no tienes Power BI Desktop</h3>
-  <p>Al pulsar <b>Power BI (histórico)</b>, la aplicación exporta los datos y, si no encuentra Power BI Desktop, te ofrece instalarlo:</p>
+  <p>La aplicación lo comprueba al abrirse. Si no lo encuentra, muestra en <b>Latencia → Exportar</b> el botón <b>Instalar Power BI</b>. También lo ofrece al pulsar <b>Power BI (histórico)</b>:</p>
+  <img src="img/21-instalar-power-bi.png" alt="Botón Instalar Power BI en el panel Exportar">
   <ol>
     <li>Calcula el tamaño y los minutos que tardará con tu conexión (descarga una muestra de 12 MB que se descarta).</li>
     <li>Muestra un aviso con el origen, el tamaño, la duración y la licencia. <b>No se instala nada si respondes No.</b></li>
     <li>Si respondes Sí, lo descarga y lo instala en segundo plano, sin ventanas. Puedes seguir usando la aplicación; la barra inferior indica los minutos transcurridos.</li>
-    <li>Al terminar avisa y ofrece abrir los datos exportados. Si falla, ofrece la página oficial de descarga.</li>
+    <li>Al terminar avisa, oculta el botón y, si habías exportado, ofrece abrir los datos. Si falla, ofrece la página oficial de descarga.</li>
   </ol>
   <p class="note">Se instala desde Microsoft Store (sin permisos de administrador). Si la Store no está disponible se usa el instalador oficial, y entonces Windows pide permiso de administrador. En equipos de empresa, la organización puede bloquearlo. El tiempo es una estimación. Si cierras la aplicación, la instalación continúa, pero ya no te avisará.</p>
   <p class="mu">Para acumular histórico automáticamente: <code>Eureka_CloudSpeed.cmd -SinInterfaz -Etiqueta "Oficina"</code> en el Programador de tareas.</p>

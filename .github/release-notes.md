@@ -1,8 +1,11 @@
-## Eureka_CloudSpeed 1.4.0
+## Eureka_CloudSpeed 1.4.1
 
 Herramienta portable y de código abierto para Windows que mide **desde tu equipo** la latencia y la velocidad hacia las regiones de **Microsoft Azure** y **AWS**, vigila el **estado de los servicios** (Azure, Microsoft 365, AWS, Google, GitHub, Cloudflare) y consulta precios, regiones y rangos de IP. Exporta a **Excel con gráficos** y a **Power BI Desktop** (versión gratuita).
 
 ### Novedades de esta versión
+- **Botón Instalar Power BI** (1.4.1): si falta Power BI Desktop, la aplicación lo detecta al abrir y permite instalarlo desde **Latencia → Exportar**, sin medir ni exportar antes.
+
+### Incluido desde la 1.4.0
 - **Interfaz en 8 idiomas**: español, inglés, euskera, catalán, valenciano, gallego, francés y portugués. Se cambia en la cabecera, sin reiniciar; la primera vez se usa el idioma de Windows. *Interface in 8 languages, including English: use the selector in the header.*
 - **Power BI Desktop**: si no lo tienes al exportar, la aplicación ofrece descargarlo e instalarlo en segundo plano, con aviso previo del tamaño y los minutos que tardará. Nunca instala nada sin tu confirmación.
 - Los informes exportados, el histórico y las guías siguen en español.
