@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure and AWS Latency Test for Windows | Eureka_CloudSpeed</title>
+<meta name="description" content="Free Windows app that tests latency and speed from your network to 75 Azure and AWS regions, detects cloud outages and exports to Excel and Power BI.">
+<meta name="author" content="Juan Raúl Ruiz">
+<link rel="canonical" href="https://juanraul86.github.io/Eureka_CloudSpeed/en/">
+<link rel="alternate" hreflang="es" href="https://juanraul86.github.io/Eureka_CloudSpeed/">
+<link rel="alternate" hreflang="en" href="https://juanraul86.github.io/Eureka_CloudSpeed/en/">
+<link rel="alternate" hreflang="x-default" href="https://juanraul86.github.io/Eureka_CloudSpeed/en/">
+<meta name="theme-color" content="#0F6CBD">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eureka_CloudSpeed">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="es_ES">
+<meta property="og:title" content="Azure and AWS Latency Test for Windows | Eureka_CloudSpeed">
+<meta property="og:description" content="Free Windows app that tests latency and speed from your network to 75 Azure and AWS regions, detects cloud outages and exports to Excel and Power BI.">
+<meta property="og:url" content="https://juanraul86.github.io/Eureka_CloudSpeed/en/">
+<meta property="og:image" content="https://juanraul86.github.io/Eureka_CloudSpeed/Docs/img/01-latencia-ranking.png">
+<meta property="og:image:width" content="1424">
+<meta property="og:image:height" content="861">
+<meta property="og:image:alt" content="Live latency ranking of Azure and AWS regions in Eureka_CloudSpeed">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Azure and AWS Latency Test for Windows | Eureka_CloudSpeed">
+<meta name="twitter:description" content="Free Windows app that tests latency and speed from your network to 75 Azure and AWS regions, detects cloud outages and exports to Excel and Power BI.">
+<meta name="twitter:image" content="https://juanraul86.github.io/Eureka_CloudSpeed/Docs/img/01-latencia-ranking.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Eureka_CloudSpeed",
+  "alternateName": ["Eureka CloudSpeed", "EurekaCloudSpeed"],
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "1.3.0",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+  "description": "Free Windows app that tests latency and speed from your network to 75 Azure and AWS regions, detects cloud outages and exports to Excel and Power BI.",
+  "url": "https://juanraul86.github.io/Eureka_CloudSpeed/en/",
+  "downloadUrl": "https://github.com/juanraul86/Eureka_CloudSpeed/releases/latest",
+  "sameAs": "https://github.com/juanraul86/Eureka_CloudSpeed",
+  "screenshot": "https://juanraul86.github.io/Eureka_CloudSpeed/Docs/img/01-latencia-ranking.png",
+  "author": { "@type": "Person", "name": "Juan Raúl Ruiz", "url": "https://www.linkedin.com/in/juanraulruizbartran" }
+}
+</script>
+<style>
+:root{--bg:#F3F4F6;--sf:#fff;--bd:#E5E7EB;--tx:#1F2937;--mu:#6B7280;--ac:#0F6CBD;--hd:#0F6CBD;--hdtx:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#111827;--sf:#1F2937;--bd:#374151;--tx:#E5E7EB;--mu:#9CA3AF;--ac:#60A5FA;--hd:#0B3A66;--hdtx:#fff}}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",system-ui,Arial,sans-serif;margin:0;color:var(--tx);background:var(--bg);line-height:1.6}
+header{background:var(--hd);color:var(--hdtx);padding:48px 16px 40px;text-align:center}
+header h1{margin:0 0 8px;font-size:2.2rem}
+header p{margin:0 auto;max-width:760px;font-size:1.1rem}
+.btn{display:inline-block;margin:20px 6px 0;padding:12px 22px;border-radius:6px;background:#fff;color:#0F6CBD;font-weight:600;text-decoration:none}
+.btn.alt{background:transparent;color:#fff;border:2px solid #fff}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h2{margin-top:40px;color:var(--ac)}
+li{margin:6px 0}
+a{color:var(--ac)}
+code{background:var(--sf);border:1px solid var(--bd);border-radius:4px;padding:1px 5px}
+.hero{display:block;width:100%;height:auto;margin:-20px auto 0;border-radius:8px;border:1px solid var(--bd);box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:8px;padding:16px}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0;color:var(--mu)}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+figure{margin:0;background:var(--sf);border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+figure img{display:block;width:100%;height:auto}
+figcaption{padding:8px 12px;color:var(--mu);font-size:.9rem}
+.docs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.docs a{background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:8px 14px;text-decoration:none}
+footer{text-align:center;padding:24px 16px;color:var(--mu);font-size:.9rem}
+</style>
+</head>
+<body>
+<header>
+<h1>Eureka_CloudSpeed: Azure and AWS latency and speed test</h1>
+<p>Measure latency and speed from your own network to <strong>75 Azure and AWS regions</strong>, check cloud service status and export the results to Excel with charts and to Power BI. Free, portable and open source for Windows.</p>
+<a class="btn" href="https://github.com/juanraul86/Eureka_CloudSpeed/releases/latest">Download the latest version</a>
+<a class="btn alt" href="https://github.com/juanraul86/Eureka_CloudSpeed">Source on GitHub</a>
+<a class="btn alt" href="../" lang="es" hreflang="es">Español</a>
+</header>
+<main>
+<img class="hero" src="../Docs/img/01-latencia-ranking.png" width="1424" height="861" alt="Live latency ranking of Azure and AWS regions in Eureka_CloudSpeed">
+<p>The app interface and its guides are in Spanish for now.</p>
+
+<h2>What it does</h2>
+<div class="grid">
+<div class="card"><h3>Live latency test</h3><p>Ranks 41 Azure and 34 AWS regions by median, with P95, jitter and packet loss, a world map, a timeline and an Azure vs AWS comparison.</p></div>
+<div class="card"><h3>Cloud status</h3><p>Compares the official status of Azure, Microsoft 365, Power Platform, AWS, Google Cloud, GitHub and Cloudflare with checks from your own network. It detects global outages even when the status page itself is down.</p></div>
+<div class="card"><h3>Speed test</h3><p>Download, upload and latency under load against your own Azure or AWS storage. The scripts create it, measure and delete it when finished to avoid leftover charges.</p></div>
+<div class="card"><h3>Excel and Power BI</h3><p>Workbooks with native, editable charts (Excel not required) and export to the free Power BI Desktop with a star schema and DAX measures.</p></div>
+<div class="card"><h3>Prices and regions</h3><p>Azure VM and EC2 prices, AI model prices, published latency between Azure regions, availability zones and sovereign clouds.</p></div>
+<div class="card"><h3>Network and IP</h3><p>Find which Azure or AWS service and region an IP or domain belongs to, and copy IP ranges by service and region.</p></div>
+</div>
+
+<h2>Screenshots</h2>
+<div class="shots">
+<figure><img src="../Docs/img/00-estado.png" width="1424" height="861" loading="lazy" alt="Status of Azure, Microsoft 365, AWS and other cloud services"><figcaption>Service status and outage diagnosis</figcaption></figure>
+<figure><img src="../Docs/img/04-latencia-mapa.png" width="1424" height="861" loading="lazy" alt="World map of latency to Azure and AWS regions"><figcaption>Latency map</figcaption></figure>
+<figure><img src="../Docs/img/06-velocidad.png" width="1424" height="861" loading="lazy" alt="Download and upload speed test to a cloud region"><figcaption>Speed test</figcaption></figure>
+<figure><img src="../Docs/img/09-precios-vm.png" width="1424" height="861" loading="lazy" alt="Azure and AWS virtual machine prices by region"><figcaption>Virtual machine prices</figcaption></figure>
+</div>
+
+<h2>Getting started</h2>
+<ol>
+<li>Download <code>Eureka_CloudSpeed_Portable.exe</code> from the <a href="https://github.com/juanraul86/Eureka_CloudSpeed/releases/latest">latest release</a> and optionally check its SHA-256 hash in the release notes.</li>
+<li>Run it. It needs no administrator rights and installs nothing.</li>
+<li>Choose the clouds and regions and press <strong lang="es">Iniciar</strong> (Start).</li>
+</ol>
+<p>Requirements: Windows 10 or 11 with Windows PowerShell 5.1 (included) and outbound Internet access on port 443.</p>
+
+<h2>How it measures latency</h2>
+<p>It times TCP connections to port 443 of a regional endpoint in each region, which is roughly one round trip (RTT). DNS is resolved beforehand and a warm-up connection is discarded. Because it runs on your computer, it reflects your real VPN, proxy or Wi-Fi without browser limitations.</p>
+
+<h2>Privacy and security</h2>
+<p>No telemetry: results and history stay on your computer and can be deleted from the app. Speed test addresses are stored encrypted with DPAPI. The only optional lookup to an external IP service (ipinfo.io) runs when you press its button.</p>
+<p>The executables are not digitally signed yet, so Windows may show "Unknown publisher" and Smart App Control may block them. In that case, use <code>Eureka_CloudSpeed.cmd</code> from the source code.</p>
+
+<h2>Documentation (in Spanish)</h2>
+<div class="docs">
+<a href="../Docs/Manual-de-usuario.html" hreflang="es">User manual</a>
+<a href="../Docs/Documentacion-tecnica.html" hreflang="es">Technical documentation</a>
+<a href="../Docs/Revision-seguridad-y-confidencialidad.html" hreflang="es">Security review</a>
+<a href="../Docs/Bitacora-de-versiones.html" hreflang="es">Version log</a>
+</div>
+</main>
+<footer>Eureka_CloudSpeed · by <a href="https://www.linkedin.com/in/juanraulruizbartran">Juan Raúl Ruiz</a> · MIT License · Code developed with the help of an AI assistant (Claude Code)</footer>
+</body>
+</html>

@@ -2,22 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://juanraul86.github.io/Eureka_CloudSpeed/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://juanraul86.github.io/Eureka_CloudSpeed/en/</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://juanraul86.github.io/Eureka_CloudSpeed/Docs/</loc>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://juanraul86.github.io/Eureka_CloudSpeed/Docs/Manual-de-usuario.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://juanraul86.github.io/Eureka_CloudSpeed/Docs/Documentacion-tecnica.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://juanraul86.github.io/Eureka_CloudSpeed/Docs/Revision-seguridad-y-confidencialidad.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
   <url>
     <loc>https://juanraul86.github.io/Eureka_CloudSpeed/Docs/Bitacora-de-versiones.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-29</lastmod>
   </url>
 </urlset>

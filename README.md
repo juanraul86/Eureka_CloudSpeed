@@ -1,8 +1,16 @@
-# Eureka_CloudSpeed · Latencia a Azure y AWS
+# Eureka_CloudSpeed · Test de latencia y velocidad a Azure y AWS
+
+**[Web del proyecto](https://juanraul86.github.io/Eureka_CloudSpeed/)** · **[Descargar](https://github.com/juanraul86/Eureka_CloudSpeed/releases/latest)** · **[English](https://juanraul86.github.io/Eureka_CloudSpeed/en/)**
 
 Herramienta portable para Windows que mide la latencia **desde tu equipo** a las regiones de **Microsoft Azure** y **Amazon Web Services**. Muestra los resultados en directo, sin congelar la ventana, y los exporta a **Excel con gráficos nativos** y a **Power BI Desktop** (versión gratuita).
 
 **Versión 1.3.0 · noviembre de 2026** · De la familia de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils).
+
+![Ranking de latencia en directo a regiones de Azure y AWS](Docs/img/01-latencia-ranking.png)
+
+| Mapa de latencia | Estado de la nube |
+|---|---|
+| ![Mapa mundial de latencia a regiones de Azure y AWS](Docs/img/04-latencia-mapa.png) | ![Estado de los servicios de Azure, Microsoft 365 y AWS](Docs/img/00-estado.png) |
 
 ## Secciones
 

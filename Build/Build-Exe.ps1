@@ -79,7 +79,7 @@ if (-not (Test-Path $uiIco) -or (Get-FileHash $ico).Hash -ne (Get-FileHash $uiIc
 }
 
 # ---------------------------------------------------------------- payload
-$skip = '^(\.git|\.github|\.signpath|Tests|Build|Dist|Datos|Exportaciones|Config|Docs\\capturas-temp|Eureka_CloudSpeed_Datos|Difusion)(\\|$)|\.exe$|\.log$|\.(bak|tmp)$|^(\.gitignore|\.nojekyll|index\.html|robots\.txt|sitemap\.xml)$'
+$skip = '^(\.git|\.github|\.signpath|Tests|Build|Dist|Datos|Exportaciones|Config|Docs\\capturas-temp|Eureka_CloudSpeed_Datos|Difusion|en)(\\|$)|\.exe$|\.log$|\.(bak|tmp)$|^(\.gitignore|\.nojekyll|index\.html|robots\.txt|sitemap\.xml|google[0-9a-f]+\.html)$'
 $files = Get-ChildItem $root -Recurse -File -Force | Where-Object { $_.FullName.Substring($root.Length + 1) -notmatch $skip }
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 function New-CsZip([string]$Path, $Items, [string]$Prefix) {
