@@ -101,7 +101,7 @@ Write-Host ("Payload: {0} archivos, {1:N2} MB" -f @($files).Count, ((Get-Item $p
 $common = @('/nologo', '/optimize+', '/platform:anycpu', '/target:winexe', "/win32icon:$ico", "/win32manifest:$(Join-Path $build 'app.manifest')",
             "/r:$fx\System.Windows.Forms.dll", "/r:$fx\System.dll")
 $codeSkip = '^(Build|Dist|Datos|Exportaciones|Config|Tests|\.git|\.github|\.signpath|Eureka_CloudSpeed_Datos)\\'
-# get.ps1 es el arranque web (irm | iex) y no va dentro del ejecutable
+# get.ps1 es el arranque web de una línea y no va dentro del ejecutable
 $codeFiles = Get-ChildItem $root -Recurse -File -Force -Include *.ps1, *.psm1, *.xaml, *.cs, *.json, *.tsv | Where-Object { $_.FullName.Substring($root.Length + 1) -notmatch $codeSkip -and $_.FullName.Substring($root.Length + 1) -ne 'get.ps1' } | Sort-Object FullName
 $manifest = Join-Path $obj 'manifest.txt'
 $lines = foreach ($f in $codeFiles) { '{0} {1}' -f (Get-FileHash $f.FullName -Algorithm SHA256).Hash, $f.FullName.Substring($root.Length + 1).Replace('\', '/') }
