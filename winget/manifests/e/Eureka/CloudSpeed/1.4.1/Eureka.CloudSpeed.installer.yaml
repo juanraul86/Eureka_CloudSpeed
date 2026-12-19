@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.9.0.schema.json
+PackageIdentifier: Eureka.CloudSpeed
+PackageVersion: 1.4.1
+InstallerType: portable
+Commands:
+- eureka-cloudspeed
+Installers:
+- Architecture: neutral
+  InstallerUrl: https://github.com/juanraul86/Eureka_CloudSpeed/releases/download/v1.4.1/Eureka_CloudSpeed_Portable.exe
+  InstallerSha256: 81C0DA039126B1BC0B2676C2285DC23EF82EF61E0D5AFBABEE5DFD0FE4730DC5
+ManifestType: installer
+ManifestVersion: 1.9.0

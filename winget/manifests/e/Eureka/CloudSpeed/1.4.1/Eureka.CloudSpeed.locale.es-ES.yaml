@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.9.0.schema.json
+PackageIdentifier: Eureka.CloudSpeed
+PackageVersion: 1.4.1
+PackageLocale: es-ES
+Publisher: Juan Raúl Ruiz
+PublisherUrl: https://github.com/juanraul86
+PublisherSupportUrl: https://github.com/juanraul86/Eureka_CloudSpeed/issues
+Author: Juan Raúl Ruiz
+PackageName: Eureka_CloudSpeed
+PackageUrl: https://juanraul86.github.io/Eureka_CloudSpeed/
+License: MIT
+LicenseUrl: https://github.com/juanraul86/Eureka_CloudSpeed/blob/main/LICENSE
+ShortDescription: Comprueba desde tu red si Microsoft 365, Azure o AWS están caídos, mide la latencia a 75 regiones y exporta a Excel y Power BI.
+Tags:
+- azure
+- aws
+- microsoft-365
+- latency
+- outage
+- speed-test
+- power-bi
+ReleaseNotesUrl: https://github.com/juanraul86/Eureka_CloudSpeed/releases/tag/v1.4.1
+ManifestType: defaultLocale
+ManifestVersion: 1.9.0

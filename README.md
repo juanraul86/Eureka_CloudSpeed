@@ -8,6 +8,18 @@
 
 **[Web del proyecto](https://juanraul86.github.io/Eureka_CloudSpeed/)** · **[Descargar](https://github.com/juanraul86/Eureka_CloudSpeed/releases/latest)** · **[English](https://juanraul86.github.io/Eureka_CloudSpeed/en/)**
 
+**¿Se ha caído Microsoft 365 o es tu red? Compruébalo en segundos desde tu equipo y guarda el histórico para reclamar el SLA.**
+
+### Ábrelo con una línea
+
+En PowerShell, sin instalar nada:
+
+```powershell
+irm https://juanraul86.github.io/Eureka_CloudSpeed/get.ps1 | iex
+```
+
+Descarga la última versión, comprueba su huella SHA-256 con la que publica GitHub y la abre ([qué hace el script](https://github.com/juanraul86/Eureka_CloudSpeed/blob/main/get.ps1)). ¿Windows avisa al abrirlo? [Por qué pasa y cómo comprobar que es el original](https://juanraul86.github.io/Eureka_CloudSpeed/por-que-windows-avisa.html).
+
 Herramienta portable para Windows que mide la latencia **desde tu equipo** a las regiones de **Microsoft Azure** y **Amazon Web Services**. Muestra los resultados en directo, sin congelar la ventana, y los exporta a **Excel con gráficos nativos** y a **Power BI Desktop** (versión gratuita).
 
 **Versión 1.4.1 · noviembre de 2026** · 8 idiomas · De la familia de [Eureka_Utils](https://github.com/juanraul86/Eureka_Utils).
@@ -75,7 +87,7 @@ Es la misma idea que usan otros medidores web, pero desde la red real del equipo
 
 ## Inicio rápido
 
-1. Ejecuta `Eureka_CloudSpeed.cmd`, o `Eureka_CloudSpeed.exe` si has compilado el lanzador.
+1. Ábrelo con `irm https://juanraul86.github.io/Eureka_CloudSpeed/get.ps1 | iex` en PowerShell, descarga `Eureka_CloudSpeed_Portable.exe` de [Releases](https://github.com/juanraul86/Eureka_CloudSpeed/releases/latest) o ejecuta `Eureka_CloudSpeed.cmd` desde el código, o `Eureka_CloudSpeed.exe` si has compilado el lanzador.
 2. Elige las nubes y geografías y pulsa **Iniciar**.
 3. Exporta con **Excel con gráficos** o **Power BI (histórico)**.
 
@@ -179,6 +191,13 @@ Crea el almacenamiento, mide, **lo borra siempre** (aunque falle) y comprueba qu
 - [Documentación técnica](Docs/Documentacion-tecnica.html)
 - [Bitácora de versiones](Docs/Bitacora-de-versiones.html) (y [CHANGELOG.md](CHANGELOG.md))
 - [Revisión de seguridad y confidencialidad v2](Docs/Revision-seguridad-y-confidencialidad.html) · verificación automática: `Herramientas\Verificar-Cumplimiento.ps1`
+
+## La familia Eureka
+
+Herramientas gratuitas y de código abierto para técnicos de sistemas, de la misma familia:
+
+- **[Eureka_Utils](https://juanraul86.github.io/Eureka_Utils/)**: prepara equipos Windows 11 listos para trabajar: software, sin bloatware, dominio o Entra ID e Intune.
+- **[Eureka_CyberKit](https://juanraul86.github.io/Eureka_CyberKit/)**: laboratorio de ciberseguridad en Windows: 134 herramientas por perfil y Kali Linux en Hyper-V con un botón.
 
 ## Autor
 
