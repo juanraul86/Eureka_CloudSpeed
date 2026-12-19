@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://juanraul86.github.io/Eureka_CloudSpeed/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-19</lastmod>
   </url>
   <url>
     <loc>https://juanraul86.github.io/Eureka_CloudSpeed/en/</loc>
@@ -27,5 +27,9 @@
   <url>
     <loc>https://juanraul86.github.io/Eureka_CloudSpeed/Docs/Bitacora-de-versiones.html</loc>
     <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://juanraul86.github.io/Eureka_CloudSpeed/por-que-windows-avisa.html</loc>
+    <lastmod>2026-12-19</lastmod>
   </url>
 </urlset>

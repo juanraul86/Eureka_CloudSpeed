@@ -33,8 +33,17 @@ Test-Case 'Sintaxis de los scripts' {
     if ($bad) { throw ($bad -join '; ') }; "$($codeFiles.Count) scripts"
 }
 Test-Case 'Scripts en UTF-8 con BOM (necesario en PowerShell 5.1)' {
-    $bad = $codeFiles | Where-Object { $b = [IO.File]::ReadAllBytes($_.FullName); -not ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) } | ForEach-Object Name
+    $bad = $codeFiles | Where-Object Name -ne 'get.ps1' | Where-Object { $b = [IO.File]::ReadAllBytes($_.FullName); -not ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) } | ForEach-Object Name
     if ($bad) { throw ('Sin BOM: ' + ($bad -join ', ')) }; 'OK'
+}
+Test-Case 'Arranque web (get.ps1): ASCII sin BOM, descarga el portable y comprueba la huella' {
+    $f = Join-Path $root 'get.ps1'; $b = [IO.File]::ReadAllBytes($f)
+    if (@($b | Where-Object { $_ -ge 0x80 }).Count) { throw 'contiene caracteres no ASCII (irm | iex en PowerShell 5.1 los estropea)' }
+    $t = [IO.File]::ReadAllText($f)
+    foreach ($s in "'juanraul86/Eureka_CloudSpeed'", "'Eureka_CloudSpeed_Portable.exe'", 'Get-FileHash', 'digest', 'irm https://juanraul86.github.io/Eureka_CloudSpeed/get.ps1 | iex') { if (-not $t.Contains($s)) { throw "falta: $s" } }
+    if (-not (Get-Content (Join-Path $root 'Build\Build-Exe.ps1') -Raw).Contains('Eureka_CloudSpeed_Portable.exe')) { throw 'Build-Exe ya no genera Eureka_CloudSpeed_Portable.exe' }
+    foreach ($d in 'README.md', 'index.html', 'en\index.html') { if (-not (Get-Content (Join-Path $root $d) -Raw -Encoding UTF8).Contains('irm https://juanraul86.github.io/Eureka_CloudSpeed/get.ps1 | iex')) { throw "$d no muestra la orden de arranque" } }
+    'OK'
 }
 Test-Case 'Catálogos JSON válidos' {
     $n = 0; foreach ($f in Get-ChildItem (Join-Path $root 'Catalog') -Filter *.json) { [void](Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json); $n++ }
@@ -170,7 +179,7 @@ Test-Case 'Idiomas: el cambio de idioma traduce y da formato a los números' {
     "$($script:Languages.Count) idiomas"
 }
 Test-Case 'Controles estáticos de seguridad' {
-    $src = Get-ChildItem $root -Recurse -File -Include *.ps1, *.psm1, *.cs | Where-Object { $_.FullName -notmatch '\\(Dist|Build\\obj|\.git|Tests)\\' -and $_.Name -ne 'Verificar-Cumplimiento.ps1' }
+    $src = Get-ChildItem $root -Recurse -File -Include *.ps1, *.psm1, *.cs | Where-Object { $_.FullName -notmatch '\\(Dist|Build\\obj|\.git|Tests)\\' -and $_.Name -ne 'Verificar-Cumplimiento.ps1' -and $_.Name -ne 'get.ps1' } # get.ps1: arranque web, su comentario muestra «irm | iex»
     $p = @{
         'secretos' = 'AccountKey=|aws_secret_access_key\s*=|-----BEGIN (RSA )?PRIVATE KEY'
         'TLS desactivado' = 'ServerCertificateValidationCallback|SkipCertificateCheck'
